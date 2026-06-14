@@ -9,11 +9,12 @@ import { calculateStatus } from '../lib/work-iq-utils';
 import { ProjectFilter } from '../components/project-filter';
 import { RelationshipGrid } from '../components/relationship-grid';
 import { RelationshipMap } from '../components/relationship-map';
+import { GlobalCopilot } from '../components/global-copilot';
 import { DetailPanel } from '../components/detail-panel';
 import { Mail, Zap, RefreshCw, Layers } from 'lucide-react';
 
 export default function Home() {
-  const { contacts, emails, meetings, resolvedActionItems, resetStore, copilotEnabled, toggleCopilot } = useWorkspaceStore();
+  const { contacts, emails, meetings, resolvedActionItems, resetStore, copilotEnabled, toggleCopilot, activeContactId } = useWorkspaceStore();
   const [dashboardView, setDashboardView] = useState<'grid' | 'network'>('grid');
 
   // Compute overall statistics
@@ -208,15 +209,28 @@ export default function Home() {
           <ProjectFilter />
         </div>
 
-        {/* Main Workspace View */}
-        {dashboardView === 'network' ? (
-          <RelationshipMap />
-        ) : (
-          <RelationshipGrid />
-        )}
+        {/* Split Screen Workspace Area */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Grid or Map */}
+          <div className={copilotEnabled ? 'lg:col-span-8' : 'lg:col-span-12'}>
+            {dashboardView === 'network' ? (
+              <RelationshipMap />
+            ) : (
+              <RelationshipGrid />
+            )}
+          </div>
 
-        {/* Side Detail Overlay Panel */}
-        <DetailPanel />
+          {/* Right Column: Embedded Copilot or Detail Pane */}
+          {copilotEnabled && (
+            <div className="lg:col-span-4 animate-fade-in">
+              {activeContactId ? (
+                <DetailPanel />
+              ) : (
+                <GlobalCopilot />
+              )}
+            </div>
+          )}
+        </div>
 
       </main>
     </div>

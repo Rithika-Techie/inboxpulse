@@ -144,36 +144,29 @@ export function DetailPanel() {
   if (!contact) return null;
 
   return (
-    <>
-      {/* Background Dimming Overlay */}
-      <div
-        className="fixed inset-0 z-45 bg-slate-950/60 backdrop-blur-sm transition-opacity duration-300"
-        onClick={() => setActiveContactId(null)}
-      />
-
-      {/* Main Drawer Container */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-[480px] z-50 flex flex-col bg-slate-950/95 backdrop-blur-2xl border-l border-white/5 text-slate-100 shadow-[0_0_60px_rgba(0,0,0,0.85)] transition-all duration-300 transform translate-x-0">
-        
-        {/* Drawer Header */}
-        <div className="flex items-center justify-between p-5 border-b border-white/5 bg-slate-950/40">
-          <div className="flex items-center gap-3.5">
-            <img
-              src={contact.avatar}
-              alt={contact.name}
-              className="w-10 h-10 rounded-full border border-slate-700 bg-slate-800"
-            />
-            <div>
-              <h2 className="font-bold text-slate-100">{contact.name}</h2>
-              <p className="text-xs text-slate-450">{contact.role}</p>
-            </div>
+    <div className="flex flex-col h-[520px] rounded-2xl glass-panel border border-white/5 bg-[#05070a]/75 shadow-lg overflow-hidden animate-fade-in">
+      
+      {/* Drawer Header */}
+      <div className="flex items-center justify-between p-4 border-b border-white/5 bg-slate-950/45">
+        <div className="flex items-center gap-3.5">
+          <img
+            src={contact.avatar}
+            alt={contact.name}
+            className="w-9 h-9 rounded-full border border-slate-700 bg-slate-800"
+          />
+          <div>
+            <h2 className="font-bold text-slate-100 text-xs">{contact.name}</h2>
+            <p className="text-[10px] text-slate-450 mt-0.5">{contact.role}</p>
           </div>
-          <button
-            onClick={() => setActiveContactId(null)}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
+        <button
+          onClick={() => setActiveContactId(null)}
+          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+          title="Return to Global Copilot"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
 
         {/* Scrollable Container */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
@@ -377,8 +370,7 @@ export function DetailPanel() {
             </div>
           </div>
 
-        </div>
       </div>
-    </>
+    </div>
   );
 }
