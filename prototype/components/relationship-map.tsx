@@ -133,8 +133,8 @@ export function RelationshipMap() {
     const animate = () => {
       if (!canvas || !ctx) return;
 
-      // Clear with deep transparent blue
-      ctx.fillStyle = '#06080c';
+      // Clear with deep transparent black
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       
       // Draw grid lines
@@ -496,7 +496,7 @@ export function RelationshipMap() {
     activeTheme === 'cyberpunk' ? 'text-cyan-300' : 'text-fuchsia-300';
 
   return (
-    <div ref={containerRef} className="relative w-full rounded-2xl glass-panel overflow-hidden border border-white/5 bg-[#05070a]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.01)] h-[420px]">
+    <div ref={containerRef} className="relative w-full rounded-2xl glass-panel overflow-hidden border border-white/5 bg-[#000000]/95 shadow-[inset_0_1px_1px_rgba(255,255,255,0.01)] h-[420px]">
       
       {/* Control overlay */}
       <div className="absolute top-4 left-4 z-10 flex items-center gap-2">

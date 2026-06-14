@@ -89,7 +89,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#07090e] text-slate-100 pb-16 overflow-x-hidden font-sans selection:bg-indigo-500/35 relative">
+    <div className="min-h-screen flex flex-col bg-[#000000] text-slate-100 pb-16 overflow-x-hidden font-sans selection:bg-indigo-500/35 relative">
       {/* Decorative background glows */}
       {activeTheme === 'obsidian' && (
         <>

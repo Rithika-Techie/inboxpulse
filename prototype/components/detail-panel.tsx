@@ -195,7 +195,7 @@ export function DetailPanel() {
   if (!contact) return null;
 
   return (
-    <div className="flex flex-col h-[520px] rounded-2xl glass-panel border border-white/5 bg-[#05070a]/75 shadow-lg overflow-hidden animate-fade-in">
+    <div className="flex flex-col h-[520px] rounded-2xl glass-panel border border-white/5 bg-[#000000]/85 shadow-lg overflow-hidden animate-fade-in">
       
       {/* Drawer Header */}
       <div className="flex items-center justify-between p-4 border-b border-white/5 bg-slate-950/45">

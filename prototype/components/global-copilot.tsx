@@ -95,7 +95,7 @@ export function GlobalCopilot() {
   };
 
   return (
-    <div className="flex flex-col h-[520px] rounded-2xl glass-panel border border-white/5 bg-[#05070a]/75 shadow-lg overflow-hidden">
+    <div className="flex flex-col h-[520px] rounded-2xl glass-panel border border-white/5 bg-[#000000]/85 shadow-lg overflow-hidden">
       
       {/* Title Header */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-white/5 bg-slate-950/45">
