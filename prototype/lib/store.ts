@@ -15,6 +15,7 @@ interface WorkspaceState {
   resolvedActionItems: string[];
   customActionItems: { id: string; contactId: string; task: string }[];
   copilotEnabled: boolean;
+  activeTheme: 'obsidian' | 'cyberpunk' | 'neon';
   
   // Actions
   setActiveContactId: (id: string | null) => void;
@@ -23,6 +24,7 @@ interface WorkspaceState {
   addActionItem: (contactId: string, task: string) => void;
   approveDraft: (contactId: string, subject: string, body: string) => void;
   toggleCopilot: () => void;
+  setTheme: (theme: 'obsidian' | 'cyberpunk' | 'neon') => void;
   resetStore: () => void;
 }
 
@@ -35,6 +37,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   resolvedActionItems: [],
   customActionItems: [],
   copilotEnabled: true,
+  activeTheme: 'obsidian',
 
   setActiveContactId: (id) => set({ activeContactId: id }),
   
@@ -108,6 +111,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
 
   toggleCopilot: () => set((state) => ({ copilotEnabled: !state.copilotEnabled })),
 
+  setTheme: (theme) => set({ activeTheme: theme }),
+
   resetStore: () => set({
     contacts: mockContacts,
     emails: mockEmails,
@@ -116,6 +121,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     filterProject: 'All',
     resolvedActionItems: [],
     customActionItems: [],
-    copilotEnabled: true
+    copilotEnabled: true,
+    activeTheme: 'obsidian'
   })
 }));

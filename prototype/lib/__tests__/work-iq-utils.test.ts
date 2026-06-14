@@ -200,5 +200,19 @@ describe('Work IQ Utilities', () => {
       useWorkspaceStore.getState().toggleCopilot();
       expect(useWorkspaceStore.getState().copilotEnabled).toBe(true);
     });
+
+    it('should initialize activeTheme as obsidian and update correctly', () => {
+      const store = useWorkspaceStore.getState();
+      expect(store.activeTheme).toBe('obsidian');
+
+      useWorkspaceStore.getState().setTheme('cyberpunk');
+      expect(useWorkspaceStore.getState().activeTheme).toBe('cyberpunk');
+
+      useWorkspaceStore.getState().setTheme('neon');
+      expect(useWorkspaceStore.getState().activeTheme).toBe('neon');
+
+      useWorkspaceStore.getState().resetStore();
+      expect(useWorkspaceStore.getState().activeTheme).toBe('obsidian');
+    });
   });
 });

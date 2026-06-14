@@ -8,6 +8,54 @@ import { useWorkspaceStore } from '../lib/store';
 import { calculateStatus, extractActionItems, generateDraft } from '../lib/work-iq-utils';
 import { X, Send, Plus, Calendar, Mail, CheckSquare, Square, AlertCircle, RefreshCw, Layers } from 'lucide-react';
 
+const themeColors = {
+  obsidian: {
+    accentText: 'text-indigo-400',
+    accentTextHover: 'hover:text-indigo-400',
+    accentBorder: 'border-indigo-500',
+    accentBg: 'bg-indigo-600',
+    accentBgHover: 'hover:bg-indigo-600',
+    accentBorderHover: 'hover:border-indigo-500',
+    accentFocus: 'focus:border-indigo-500',
+    accentFocusGlow: 'focus:border-indigo-500/70',
+    accentBorderBox: 'border-indigo-950/40',
+    pingBg: 'bg-indigo-500',
+    accentButton: 'bg-indigo-600/90 hover:bg-indigo-600 border-indigo-500 text-indigo-100 hover:text-white shadow-[0_0_15px_rgba(99,102,241,0.15)]',
+    timelineIcon: 'border-indigo-500/50 text-indigo-400',
+    timelineText: 'text-indigo-400'
+  },
+  cyberpunk: {
+    accentText: 'text-cyan-400',
+    accentTextHover: 'hover:text-cyan-400',
+    accentBorder: 'border-cyan-500',
+    accentBg: 'bg-cyan-600',
+    accentBgHover: 'hover:bg-cyan-600',
+    accentBorderHover: 'hover:border-cyan-500',
+    accentFocus: 'focus:border-cyan-500',
+    accentFocusGlow: 'focus:border-cyan-500/70',
+    accentBorderBox: 'border-cyan-950/40',
+    pingBg: 'bg-cyan-500',
+    accentButton: 'bg-cyan-600/90 hover:bg-cyan-650 border-cyan-500 text-cyan-100 hover:text-white shadow-[0_0_15px_rgba(6,182,212,0.15)]',
+    timelineIcon: 'border-cyan-500/50 text-cyan-400',
+    timelineText: 'text-cyan-400'
+  },
+  neon: {
+    accentText: 'text-fuchsia-400',
+    accentTextHover: 'hover:text-fuchsia-400',
+    accentBorder: 'border-fuchsia-500',
+    accentBg: 'bg-fuchsia-600',
+    accentBgHover: 'hover:bg-fuchsia-600',
+    accentBorderHover: 'hover:border-fuchsia-500',
+    accentFocus: 'focus:border-fuchsia-500',
+    accentFocusGlow: 'focus:border-fuchsia-500/70',
+    accentBorderBox: 'border-fuchsia-950/40',
+    pingBg: 'bg-fuchsia-500',
+    accentButton: 'bg-fuchsia-600/90 hover:bg-fuchsia-650 border-fuchsia-500 text-fuchsia-100 hover:text-white shadow-[0_0_15px_rgba(217,70,239,0.15)]',
+    timelineIcon: 'border-fuchsia-500/50 text-fuchsia-400',
+    timelineText: 'text-fuchsia-400'
+  }
+};
+
 export function DetailPanel() {
   const {
     contacts,
@@ -20,7 +68,8 @@ export function DetailPanel() {
     toggleActionItem,
     addActionItem,
     approveDraft,
-    copilotEnabled
+    copilotEnabled,
+    activeTheme
   } = useWorkspaceStore();
 
   const [newTaskText, setNewTaskText] = useState('');
@@ -28,6 +77,8 @@ export function DetailPanel() {
   const [isSending, setIsSending] = useState(false);
   const [sendSuccess, setSendSuccess] = useState(false);
   const [tone, setTone] = useState<'professional' | 'casual' | 'urgent'>('professional');
+
+  const colors = themeColors[activeTheme];
 
   // Retrieve current active contact
   const contact = contacts.find((c) => c.id === activeContactId);
@@ -221,11 +272,11 @@ export function DetailPanel() {
                 value={newTaskText}
                 onChange={(e) => setNewTaskText(e.target.value)}
                 placeholder="Add new custom deliverable..."
-                className="flex-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950/40 border border-slate-800 focus:outline-none focus:border-indigo-500 text-slate-200"
+                className={`flex-1 px-3 py-1.5 text-xs rounded-lg bg-slate-950/40 border border-slate-800 focus:outline-none ${colors.accentFocus} text-slate-200`}
               />
               <button
                 type="submit"
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-indigo-600 hover:text-white border border-slate-700 hover:border-indigo-500 transition-all text-slate-300"
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:text-white border border-slate-700 ${colors.accentBgHover} ${colors.accentBorderHover} transition-all text-slate-300`}
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -234,18 +285,18 @@ export function DetailPanel() {
 
           {/* AI Drafting Area */}
           {copilotEnabled ? (
-            <div className="p-4 rounded-xl bg-slate-950/35 border border-indigo-950/40 shadow-inner space-y-3.5 animate-fade-in">
+            <div className={`p-4 rounded-xl bg-slate-950/35 border ${colors.accentBorderBox} shadow-inner space-y-3.5 animate-fade-in`}>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                    <div className={`w-2 h-2 rounded-full ${colors.pingBg} animate-ping`} />
                     <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
                       Work IQ Quick-Reply Draft
                     </h3>
                   </div>
                   <button
                     onClick={() => setDraftContent(generateDraft(contact, triggerEmail, triggerTask, tone))}
-                    className="p-1 rounded text-slate-500 hover:text-indigo-400 transition-colors cursor-pointer"
+                    className={`p-1 rounded text-slate-500 ${colors.accentTextHover} transition-colors cursor-pointer`}
                     title="Reset Draft Template"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -263,7 +314,7 @@ export function DetailPanel() {
                         onClick={() => setTone(t)}
                         className={`flex-1 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
                           tone === t
-                            ? 'bg-indigo-650 text-white shadow-md'
+                            ? `${colors.accentBg} text-white shadow-md`
                             : 'text-slate-400 hover:text-slate-205'
                         }`}
                       >
@@ -282,7 +333,7 @@ export function DetailPanel() {
                   value={draftContent}
                   onChange={(e) => setDraftContent(e.target.value)}
                   rows={5}
-                  className="w-full p-3 text-xs rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-indigo-500/70 text-slate-200 resize-none font-sans leading-relaxed"
+                  className={`w-full p-3 text-xs rounded-xl bg-slate-900 border border-slate-800 focus:outline-none ${colors.accentFocusGlow} text-slate-200 resize-none font-sans leading-relaxed`}
                 />
               </div>
 
@@ -292,7 +343,7 @@ export function DetailPanel() {
                 className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold border transition-all duration-300 ${
                   sendSuccess
                     ? 'bg-emerald-600 border-emerald-500 text-white'
-                    : 'bg-indigo-600/90 hover:bg-indigo-600 border-indigo-500 text-indigo-100 hover:text-white shadow-[0_0_15px_rgba(99,102,241,0.15)]'
+                    : colors.accentButton
                 }`}
               >
                 {isSending ? (
@@ -337,7 +388,7 @@ export function DetailPanel() {
                     evt.highlight 
                       ? 'border-rose-500 text-rose-450 shadow-[0_0_8px_rgba(244,63,94,0.3)]' 
                       : evt.type === 'email' 
-                        ? 'border-indigo-500/50 text-indigo-400' 
+                        ? `${colors.timelineIcon}` 
                         : 'border-emerald-550/50 text-emerald-400'
                   }`}>
                     {evt.type === 'email' ? <Mail className="w-3 h-3" /> : <Calendar className="w-3 h-3" />}
@@ -350,7 +401,7 @@ export function DetailPanel() {
                       : 'bg-slate-950/30 border-white/5 hover:bg-slate-950/50'
                   }`}>
                     <div className="flex items-center justify-between text-[10px] font-semibold mb-1">
-                      <span className={evt.type === 'email' ? 'text-indigo-355' : 'text-emerald-355'}>
+                      <span className={evt.type === 'email' ? `${colors.timelineText}` : 'text-emerald-355'}>
                         {evt.type === 'email' ? 'Outlook Email' : 'Teams Sync'}
                       </span>
                       <span className="text-slate-500">{evt.time.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>

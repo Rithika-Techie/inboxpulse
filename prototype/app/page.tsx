@@ -13,9 +13,70 @@ import { GlobalCopilot } from '../components/global-copilot';
 import { DetailPanel } from '../components/detail-panel';
 import { Mail, Zap, RefreshCw, Layers } from 'lucide-react';
 
+const themeColors = {
+  obsidian: {
+    accent: 'indigo',
+    accentText: 'text-indigo-400',
+    accentTextLight: 'text-indigo-300',
+    accentBg: 'bg-indigo-500/10',
+    accentBgHover: 'hover:bg-indigo-500/20',
+    accentBorder: 'border-indigo-500/20',
+    accentBorderStrong: 'border-indigo-500/30',
+    accentBorderHover: 'hover:border-indigo-400',
+    accentShadow: 'shadow-[0_0_20px_rgba(99,102,241,0.12)]',
+    accentShadowButton: 'shadow-[0_0_15px_rgba(99,102,241,0.08)]',
+    accentShadowActive: 'shadow-[0_0_12px_rgba(99,102,241,0.3)]',
+    accentButtonBg: 'bg-indigo-600',
+    glowHover: 'hover:shadow-indigo-500/5',
+  },
+  cyberpunk: {
+    accent: 'cyan',
+    accentText: 'text-cyan-400',
+    accentTextLight: 'text-cyan-300',
+    accentBg: 'bg-cyan-500/10',
+    accentBgHover: 'hover:bg-cyan-500/20',
+    accentBorder: 'border-cyan-500/20',
+    accentBorderStrong: 'border-cyan-500/30',
+    accentBorderHover: 'hover:border-cyan-400',
+    accentShadow: 'shadow-[0_0_20px_rgba(6,182,212,0.12)]',
+    accentShadowButton: 'shadow-[0_0_15px_rgba(6,182,212,0.08)]',
+    accentShadowActive: 'shadow-[0_0_12px_rgba(6,182,212,0.3)]',
+    accentButtonBg: 'bg-cyan-600',
+    glowHover: 'hover:shadow-cyan-500/5',
+  },
+  neon: {
+    accent: 'fuchsia',
+    accentText: 'text-fuchsia-400',
+    accentTextLight: 'text-fuchsia-300',
+    accentBg: 'bg-fuchsia-500/10',
+    accentBgHover: 'hover:bg-fuchsia-500/20',
+    accentBorder: 'border-fuchsia-500/20',
+    accentBorderStrong: 'border-fuchsia-500/30',
+    accentBorderHover: 'hover:border-fuchsia-400',
+    accentShadow: 'shadow-[0_0_20px_rgba(217,70,239,0.12)]',
+    accentShadowButton: 'shadow-[0_0_15px_rgba(217,70,239,0.08)]',
+    accentShadowActive: 'shadow-[0_0_12px_rgba(217,70,239,0.3)]',
+    accentButtonBg: 'bg-fuchsia-600',
+    glowHover: 'hover:shadow-fuchsia-500/5',
+  },
+};
+
 export default function Home() {
-  const { contacts, emails, meetings, resolvedActionItems, resetStore, copilotEnabled, toggleCopilot, activeContactId } = useWorkspaceStore();
+  const { 
+    contacts, 
+    emails, 
+    meetings, 
+    resolvedActionItems, 
+    resetStore, 
+    copilotEnabled, 
+    toggleCopilot, 
+    activeContactId,
+    activeTheme,
+    setTheme
+  } = useWorkspaceStore();
   const [dashboardView, setDashboardView] = useState<'grid' | 'network'>('grid');
+
+  const colors = themeColors[activeTheme];
 
   // Compute overall statistics
   const stats = contacts.reduce(
@@ -30,20 +91,38 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col bg-[#07090e] text-slate-100 pb-16 overflow-x-hidden font-sans selection:bg-indigo-500/35 relative">
       {/* Decorative background glows */}
-      <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[60%] rounded-full bg-indigo-950/20 blur-[130px] pointer-events-none" />
-      <div className="absolute bottom-[-15%] right-[-15%] w-[60%] h-[60%] rounded-full bg-emerald-950/15 blur-[130px] pointer-events-none" />
-      <div className="absolute top-[35%] left-[20%] w-[35%] h-[35%] rounded-full bg-rose-950/10 blur-[120px] pointer-events-none" />
+      {activeTheme === 'obsidian' && (
+        <>
+          <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[60%] rounded-full bg-indigo-950/20 blur-[130px] pointer-events-none" />
+          <div className="absolute bottom-[-15%] right-[-15%] w-[60%] h-[60%] rounded-full bg-emerald-950/15 blur-[130px] pointer-events-none" />
+          <div className="absolute top-[35%] left-[20%] w-[35%] h-[35%] rounded-full bg-rose-950/10 blur-[120px] pointer-events-none" />
+        </>
+      )}
+      {activeTheme === 'cyberpunk' && (
+        <>
+          <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[60%] rounded-full bg-cyan-950/20 blur-[130px] pointer-events-none" />
+          <div className="absolute bottom-[-15%] right-[-15%] w-[60%] h-[60%] rounded-full bg-teal-950/15 blur-[130px] pointer-events-none" />
+          <div className="absolute top-[35%] left-[20%] w-[35%] h-[35%] rounded-full bg-indigo-950/10 blur-[120px] pointer-events-none" />
+        </>
+      )}
+      {activeTheme === 'neon' && (
+        <>
+          <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[60%] rounded-full bg-fuchsia-950/20 blur-[130px] pointer-events-none" />
+          <div className="absolute bottom-[-15%] right-[-15%] w-[60%] h-[60%] rounded-full bg-pink-950/15 blur-[130px] pointer-events-none" />
+          <div className="absolute top-[35%] left-[20%] w-[35%] h-[35%] rounded-full bg-violet-950/10 blur-[120px] pointer-events-none" />
+        </>
+      )}
 
       {/* Premium Header */}
       <header className="relative z-10 px-8 py-5 border-b border-white/5 bg-slate-950/40 backdrop-blur-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(99,102,241,0.12)]">
-            <Zap className="w-5.5 h-5.5 text-indigo-400 animate-pulse" />
+          <div className={`p-3 rounded-2xl ${colors.accentBg} ${colors.accentBorder} flex items-center justify-center ${colors.accentShadow}`}>
+            <Zap className={`w-5.5 h-5.5 ${colors.accentText} animate-pulse`} />
           </div>
           <div>
             <h1 className="text-base font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
               InboxPulse
-              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">
+              <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${colors.accentBg} ${colors.accentTextLight} border ${colors.accentBorder}`}>
                 Work IQ Center
               </span>
             </h1>
@@ -54,23 +133,45 @@ export default function Home() {
         </div>
 
         {/* Global Toolbar */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center flex-wrap gap-3">
+          {/* Theme Selector */}
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-950/80 border border-white/5">
+            {(['obsidian', 'cyberpunk', 'neon'] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTheme(t)}
+                className={`px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer select-none border border-transparent ${
+                  activeTheme === t
+                    ? t === 'obsidian'
+                      ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30 shadow-[0_0_12px_rgba(99,102,241,0.2)]'
+                      : t === 'cyberpunk'
+                      ? 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30 shadow-[0_0_12px_rgba(6,182,212,0.2)]'
+                      : 'bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/30 shadow-[0_0_12px_rgba(217,70,239,0.2)]'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/40'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
           <button
             onClick={() => resetStore()}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900/80 border border-slate-800 hover:border-slate-650 hover:text-white rounded-xl text-slate-350 transition-all cursor-pointer shadow-sm hover:shadow-indigo-500/5 hover:-translate-y-0.5 active:translate-y-0 duration-200"
+            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900/80 border border-slate-800 hover:border-slate-650 hover:text-white rounded-xl text-slate-350 transition-all cursor-pointer shadow-sm ${colors.glowHover} hover:-translate-y-0.5 active:translate-y-0 duration-200`}
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Reset Demo Data
           </button>
+          
           <button
             onClick={() => toggleCopilot()}
             className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl border transition-all duration-300 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 select-none ${
               copilotEnabled
-                ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/20 hover:border-indigo-400 shadow-[0_0_15px_rgba(99,102,241,0.08)]'
+                ? `${colors.accentBg} ${colors.accentBorderStrong} ${colors.accentTextLight} hover:bg-indigo-550/15 ${colors.accentBorderHover} ${colors.accentShadowButton}`
                 : 'bg-slate-900/50 border-slate-800 text-slate-500 hover:text-slate-400 hover:bg-slate-900/75'
             }`}
           >
-            <Layers className={`w-4 h-4 transition-transform duration-300 ${copilotEnabled ? 'text-indigo-400 rotate-180' : 'text-slate-600'}`} />
+            <Layers className={`w-4 h-4 transition-transform duration-300 ${copilotEnabled ? `${colors.accentText} rotate-180` : 'text-slate-600'}`} />
             {copilotEnabled ? 'Copilot Enabled' : 'Copilot Disabled'}
           </button>
         </div>
@@ -189,7 +290,7 @@ export default function Home() {
               onClick={() => setDashboardView('grid')}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
                 dashboardView === 'grid'
-                  ? 'bg-indigo-600 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
+                  ? `${colors.accentButtonBg} text-white ${colors.accentShadowActive}`
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -199,7 +300,7 @@ export default function Home() {
               onClick={() => setDashboardView('network')}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
                 dashboardView === 'network'
-                  ? 'bg-indigo-600 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
+                  ? `${colors.accentButtonBg} text-white ${colors.accentShadowActive}`
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >

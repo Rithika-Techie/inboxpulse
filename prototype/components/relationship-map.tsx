@@ -30,7 +30,7 @@ export function RelationshipMap() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   
-  const { contacts, emails, meetings, resolvedActionItems, setActiveContactId, filterProject } = useWorkspaceStore();
+  const { contacts, emails, meetings, resolvedActionItems, setActiveContactId, filterProject, activeTheme } = useWorkspaceStore();
   
   const [hoveredNode, setHoveredNode] = useState<VisualNode | null>(null);
   const [isPaused, setIsPaused] = useState(false);
@@ -225,8 +225,17 @@ export function RelationshipMap() {
         const dist = Math.sqrt(dx * dx + dy * dy) || 1;
 
         // Determine status color configuration
-        let color = 'rgba(16, 185, 129, 0.2)'; // Green
-        let particleColor = '#10b981';
+        let color = 'rgba(99, 102, 241, 0.2)'; // Obsidian Green/Caught-Up
+        let particleColor = '#818cf8';
+
+        if (activeTheme === 'cyberpunk') {
+          color = 'rgba(6, 182, 212, 0.2)';
+          particleColor = '#22d3ee';
+        } else if (activeTheme === 'neon') {
+          color = 'rgba(217, 70, 239, 0.2)';
+          particleColor = '#f472b6';
+        }
+
         if (node.status === 'red') {
           color = 'rgba(244, 63, 94, 0.45)';
           particleColor = '#f43f5e';
@@ -273,12 +282,26 @@ export function RelationshipMap() {
       });
 
       // --- Draw Center Node ("You") ---
+      let centerStroke = '#6366f1';
+      let centerShadow = 'rgba(99, 102, 241, 0.45)';
+      let pulseColor = '#818cf8';
+
+      if (activeTheme === 'cyberpunk') {
+        centerStroke = '#06b6d4';
+        centerShadow = 'rgba(6, 182, 212, 0.45)';
+        pulseColor = '#22d3ee';
+      } else if (activeTheme === 'neon') {
+        centerStroke = '#d946ef';
+        centerShadow = 'rgba(217, 70, 239, 0.45)';
+        pulseColor = '#f472b6';
+      }
+
       ctx.beginPath();
       ctx.arc(centerX, centerY, 28, 0, Math.PI * 2);
       ctx.fillStyle = '#0f172a';
-      ctx.strokeStyle = '#6366f1';
+      ctx.strokeStyle = centerStroke;
       ctx.lineWidth = 3;
-      ctx.shadowColor = 'rgba(99, 102, 241, 0.45)';
+      ctx.shadowColor = centerShadow;
       ctx.shadowBlur = 15;
       ctx.fill();
       ctx.stroke();
@@ -288,7 +311,7 @@ export function RelationshipMap() {
       const pulseSize = 3 + Math.abs(Math.sin(Date.now() * 0.003)) * 4;
       ctx.beginPath();
       ctx.arc(centerX, centerY, pulseSize, 0, Math.PI * 2);
-      ctx.fillStyle = '#818cf8';
+      ctx.fillStyle = pulseColor;
       ctx.fill();
 
       ctx.fillStyle = '#ffffff';
@@ -366,7 +389,7 @@ export function RelationshipMap() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
     };
-  }, [isPaused]);
+  }, [isPaused, activeTheme]);
 
   // Handle Mouse Events for interactions & dragging
   const getMousePos = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -464,6 +487,14 @@ export function RelationshipMap() {
     setHoveredNode(null);
   };
 
+  const infoIconColor = 
+    activeTheme === 'obsidian' ? 'text-indigo-400' : 
+    activeTheme === 'cyberpunk' ? 'text-cyan-400' : 'text-fuchsia-400';
+
+  const tooltipRoleColor = 
+    activeTheme === 'obsidian' ? 'text-indigo-350' : 
+    activeTheme === 'cyberpunk' ? 'text-cyan-300' : 'text-fuchsia-300';
+
   return (
     <div ref={containerRef} className="relative w-full rounded-2xl glass-panel overflow-hidden border border-white/5 bg-[#05070a]/90 shadow-[inset_0_1px_1px_rgba(255,255,255,0.01)] h-[420px]">
       
@@ -477,7 +508,7 @@ export function RelationshipMap() {
           {isPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5" />}
         </button>
         <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest bg-slate-950/40 px-3 py-2 rounded-xl border border-white/2 flex items-center gap-1.5 backdrop-blur-sm">
-          <Info className="w-3.5 h-3.5 text-indigo-400" />
+          <Info className={`w-3.5 h-3.5 ${infoIconColor}`} />
           Drag nodes or click to open side summary panel
         </div>
       </div>
@@ -503,7 +534,7 @@ export function RelationshipMap() {
           className="z-30 w-[180px] p-3.5 rounded-xl border border-white/10 bg-slate-950/85 backdrop-blur-md text-slate-100 shadow-[0_4px_15px_rgba(0,0,0,0.5)] transition-all duration-150 animate-fade-in"
         >
           <div className="font-extrabold text-xs text-white">{hoveredNode.contact.name}</div>
-          <div className="text-[10px] text-indigo-350 font-semibold mt-0.5">{hoveredNode.contact.role}</div>
+          <div className={`text-[10px] ${tooltipRoleColor} font-semibold mt-0.5`}>{hoveredNode.contact.role}</div>
           <div className="text-[9px] text-slate-400 font-medium mt-1 truncate">{hoveredNode.contact.email}</div>
           
           <div className="flex items-center gap-2.5 mt-2.5 pt-2 border-t border-white/5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
