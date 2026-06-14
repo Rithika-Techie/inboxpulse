@@ -1,62 +1,66 @@
 <!--
-ABOUTME: Root-level GEMINI.md file containing the project vision, objectives, and directory structure.
-ABOUTME: It serves as the primary entry point and guide for AI agents working in this workspace.
+ABOUTME: Root-level GEMINI.md containing the InboxPulse project vision, core stack, and directory guide.
+ABOUTME: It guides AI agents on the structure and development instructions for this workspace.
 -->
 
-# The Data Canvas - Generative Art Gallery of Enterprise Data
+# InboxPulse - The Relationship-First Email & Meeting Command Center
 
 ## Project Overview
-The Data Canvas is an innovative creative dashboard that transforms dry enterprise datasets, organizational relationship graphs, and real-time collaboration streams into living, interactive generative art. By translating semantic ontologies (Microsoft Fabric IQ) and collaboration signals (Microsoft Work IQ) into visual aesthetics, particle simulations, and environmental dynamics, it turns daily office data into museum-worthy digital paintings.
+InboxPulse is a creative developer workspace and manager dashboard that transforms the traditional chronological email inbox into a relationship-first collaboration board. By leveraging Microsoft Work IQ signals (email contents, calendar meetings, and team relationships), it organizes workplace communications into a visual grid of interactive cards with real-time status rings, automated action-item tracking, and quick-response drafts.
 
 ## Core Vision
-To break the monotony of text-heavy enterprise dashboards and data grids, replacing them with a responsive, emotional, and visual representation of a company's heartbeat. We aim to show that enterprise intelligence and high fine art can merge seamlessly to create premium, engaging developer and business experiences.
+To eliminate the anxiety of cluttered, chronological email folders by organizing workspace intelligence around the people that matter. We aim to show that relationship status and actionable task tracking can merge to build a premium, visual, and highly efficient communication dashboard.
 
 ## Key Objectives
-- **Business Goal:** Showcase how Microsoft IQ Series (Fabric & Work IQ) data can be creatively leveraged outside of traditional tabular reports to boost team morale and visual dashboard engagement.
-- **User Goal:** Provide developers and teams with a delightful, relaxing, and "wow-inducing" interactive visual landscape that reflects their hard work.
-- **System Goal:** Deliver a high-performance rendering canvas in the browser that responds dynamically to simulated real-time data inputs and configuration changes.
+- **Business Goal:** Showcase how Microsoft Work IQ can be creatively integrated into a high-utility developer workspace to reduce email response times and prevent project bottlenecks.
+- **User Goal:** Provide professionals and managers with a visual, premium dashboard to track who they owe replies to, who is blocking them, and draft context-aware follow-ups instantly.
+- **System Goal:** Run a high-performance Next.js application that parses mock communication signals and updates status indicators dynamically in a glassmorphic dashboard.
 
 ## Target Users
-1. **Sarah (Software Engineer):** Needs to feel connected to the team's work, wants a calming visual dashboard to display on a secondary monitor showing system health and completed tasks as a beautiful ecosystem.
-2. **Sunny (Hackathon Judge / Tech Lead):** Wants to see a premium, highly creative application of AI-assisted development (GitHub Copilot) and Microsoft IQ series integration that looks outstanding and has premium styling.
+1. **Sunny (Tech Lead / Hackathon Judge):** Needs a fast, readable overview of team status, outstanding deliverables, and context on critical meetings.
+2. **Sarah (Software Engineer):** Needs to keep track of tasks assigned during sync meetings, and quickly reply to blocker emails without getting lost in her inbox.
 
 ## Technology Stack
-### Frontend & UI
-- **Framework:** Next.js (app router) + TypeScript
-- **Styling:** Tailwind CSS + Vanilla CSS (highly polished custom gradients and micro-animations)
-- **State Management:** Zustand (for central reactive mock-data feeding and style options)
-- **Rendering Engine:** HTML5 Canvas API (custom lightweight organic particle and physics simulator)
+- **Framework:** Next.js (App Router) + TypeScript
+- **Styling:** Tailwind CSS + Vanilla CSS (polished dark mode, glassmorphic cards, and custom pulsing status animations)
+- **State Management:** Zustand (managing active contacts, email states, filter queries, and mock store actions)
+- **Unit Testing:** Vitest (TDD validation of status logic, item parsing, and reply generators)
 
 ## Project Structure
 ```
 Creativeapp/
 ├── GEMINI.md                    # Project vision & tech stack
-├── docs/                        # Feature Requirements (FRDs)
-│   ├── GEMINI.md                # How to use docs
-│   ├── 00-INDEX.md              # Master navigation index
-│   ├── 01-core-data-models.md   # Schemas for Work/Fabric IQ
-│   ├── 02-generative-art-mapping.md # Particle and color physics mapping
-│   ├── 03-dashboard-ui.md       # Interactive dashboard details
-│   └── 10-prototype-specifications.md # Phase 1 prototype boundaries
-└── prototype/                   # Phase 1 Clickable Prototype
-    ├── package.json
-    ├── tailwind.config.js
-    ├── app/                     # Next.js App Router
-    ├── components/              # Canvas, Sidebar, and Style editors
-    └── lib/                     # Mock store, TDD helper modules
+├── docs/                        # Specifications and FRDs
+│   ├── GEMINI.md                # How to use documentation
+│   └── frds/                    # Feature Requirement Documents
+│       ├── 00-INDEX.md          # Index of specifications
+│       ├── 01-core-data-models.md # Types and mock schemas
+│       ├── 02-relationship-grid-ui.md # Dashboard and contact card grid
+│       ├── 03-detail-panel-ui.md # Side timeline and reply drafting panel
+│       ├── 04-work-iq-service.md # Core email/meeting processing logic
+│       └── 10-prototype-specifications.md # Prototype boundaries & mock setup
+└── prototype/                   # Next.js interactive prototype
+    ├── GEMINI.md                # Guide to Next.js workspace
+    ├── package.json             # NPM dependencies and scripts
+    ├── app/                     # Next.js app routes
+    ├── components/              # React components (Grid, Card, Panel)
+    └── lib/                     # Types, store, mock data, utility logic, and tests
 ```
 
 ## Directory Guide
-- **`docs/`**: Holds all our Feature Requirement Documents (FRDs) as part of our Spec-to-FRD-to-Prototype philosophy. Must be completed before code implementation.
-- **`prototype/`**: The Next.js workspace containing the clickable mock prototype with rich, beautiful UI styling.
+- **`docs/frds/`**: Feature Requirement Documents outlining technical specs, contracts, and criteria.
+- **`prototype/`**: Next.js workspace containing the clickable mock prototype with rich, beautiful UI styling.
 
 ## Getting Started with GEMINI Code
-### Phase 1: Build Clickable Prototype
-1. Scaffolding Next.js in `prototype/`.
-2. Running tests: `npm run test` inside `prototype/`.
-3. Running dev server: `npm run dev` inside `prototype/`.
+### Running Unit Tests
+1. Navigate to `prototype/`.
+2. Run test script: `npm run test`
+
+### Running Dev Server
+1. Navigate to `prototype/`.
+2. Start server: `npm run dev`
 
 ## Notes
 - Author: Jarvis & Sunny
 - Version: 1.0
-- Date: 2026-06-09
+- Date: 2026-06-14

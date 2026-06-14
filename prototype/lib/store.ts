@@ -1,128 +1,115 @@
-// ABOUTME: Zustand store managing application state, datasets, and rendering controls.
-// ABOUTME: Links user interface edits to the canvas animation loops in real-time.
+// ABOUTME: Zustand store managing application-wide reactive state for InboxPulse.
+// ABOUTME: Handles mock updates to email list, action item completion, and contact selection.
 
 import { create } from 'zustand';
-import { CanvasWorkspaceDataset, WorkEmail, CalendarMeeting, ChatMessage } from './types';
-import { PRESETS } from './presets';
+import { Contact, Email, Meeting } from './types';
+import { mockContacts, mockEmails, mockMeetings } from './mock-data';
+import { calculateStatus, extractActionItems } from './work-iq-utils';
 
-interface CanvasStore {
-  selectedPresetIndex: number;
-  currentDataset: CanvasWorkspaceDataset;
-  artStyle: 'neon' | 'starry' | 'bauhaus';
-  selectedEntityId: string | null;
-  setPresetIndex: (index: number) => void;
-  setArtStyle: (style: 'neon' | 'starry' | 'bauhaus') => void;
-  selectEntity: (id: string | null) => void;
-  addEmail: (email: Omit<WorkEmail, 'id' | 'timestamp'>) => void;
-  addMeeting: (meeting: Omit<CalendarMeeting, 'id'>) => void;
-  addChatMessage: (chat: Omit<ChatMessage, 'id' | 'timestamp'>) => void;
-  toggleEntityStatus: (entityId: string) => void;
+interface WorkspaceState {
+  contacts: Contact[];
+  emails: Email[];
+  meetings: Meeting[];
+  activeContactId: string | null;
+  filterProject: string;
+  resolvedActionItems: string[];
+  customActionItems: { id: string; contactId: string; task: string }[];
+  
+  // Actions
+  setActiveContactId: (id: string | null) => void;
+  setFilterProject: (project: string) => void;
+  toggleActionItem: (task: string) => void;
+  addActionItem: (contactId: string, task: string) => void;
+  approveDraft: (contactId: string, subject: string, body: string) => void;
+  resetStore: () => void;
 }
 
-export const useCanvasStore = create<CanvasStore>((set) => ({
-  selectedPresetIndex: 0,
-  currentDataset: JSON.parse(JSON.stringify(PRESETS[0])), // Deep copy initial preset
-  artStyle: 'neon',
-  selectedEntityId: null,
+export const useWorkspaceStore = create<WorkspaceState>((set) => ({
+  contacts: mockContacts,
+  emails: mockEmails,
+  meetings: mockMeetings,
+  activeContactId: null,
+  filterProject: 'All',
+  resolvedActionItems: [],
+  customActionItems: [],
 
-  setPresetIndex: (index) =>
-    set({
-      selectedPresetIndex: index,
-      currentDataset: JSON.parse(JSON.stringify(PRESETS[index])),
-      selectedEntityId: null,
-    }),
+  setActiveContactId: (id) => set({ activeContactId: id }),
+  
+  setFilterProject: (project) => set({ filterProject: project }),
+  
+  toggleActionItem: (task) => set((state) => {
+    const isResolved = state.resolvedActionItems.includes(task);
+    const resolvedActionItems = isResolved
+      ? state.resolvedActionItems.filter((t) => t !== task)
+      : [...state.resolvedActionItems, task];
+    return { resolvedActionItems };
+  }),
 
-  setArtStyle: (style) => set({ artStyle: style }),
+  addActionItem: (contactId, task) => set((state) => {
+    const newCustomItem = {
+      id: `custom-${Date.now()}`,
+      contactId,
+      task
+    };
+    return {
+      customActionItems: [...state.customActionItems, newCustomItem]
+    };
+  }),
 
-  selectEntity: (id) => set({ selectedEntityId: id }),
+  approveDraft: (contactId, subject, body) => set((state) => {
+    // 1. Create a new sent email from user
+    const newEmail: Email = {
+      id: `sent-${Date.now()}`,
+      senderId: 'user',
+      recipientId: contactId,
+      subject,
+      body,
+      timestamp: new Date().toISOString(),
+      isRead: true,
+      isReplied: true
+    };
 
-  addEmail: (email) =>
-    set((state) => {
-      const now = new Date();
-      const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const newEmail: WorkEmail = {
-        ...email,
-        id: `email-${Date.now()}`,
-        timestamp,
-      };
+    // 2. Mark incoming unanswered emails from this contact as replied
+    const updatedEmails = state.emails.map((email) => {
+      if (email.senderId === contactId && email.recipientId === 'user' && !email.isReplied) {
+        return { ...email, isReplied: true };
+      }
+      return email;
+    });
 
-      const updatedEmails = [...state.currentDataset.workIQ.emails, newEmail];
-      return {
-        currentDataset: {
-          ...state.currentDataset,
-          workIQ: {
-            ...state.currentDataset.workIQ,
-            emails: updatedEmails,
-          },
-        },
-      };
-    }),
-
-  addMeeting: (meeting) =>
-    set((state) => {
-      const newMeeting: CalendarMeeting = {
-        ...meeting,
-        id: `meeting-${Date.now()}`,
-      };
-
-      return {
-        currentDataset: {
-          ...state.currentDataset,
-          workIQ: {
-            ...state.currentDataset.workIQ,
-            meetings: [...state.currentDataset.workIQ.meetings, newMeeting],
-          },
-        },
-      };
-    }),
-
-  addChatMessage: (chat) =>
-    set((state) => {
-      const now = new Date();
-      const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const newChat: ChatMessage = {
-        ...chat,
-        id: `chat-${Date.now()}`,
-        timestamp,
-      };
-
-      return {
-        currentDataset: {
-          ...state.currentDataset,
-          workIQ: {
-            ...state.currentDataset.workIQ,
-            chats: [...state.currentDataset.workIQ.chats, newChat],
-          },
-        },
-      };
-    }),
-
-  toggleEntityStatus: (entityId) =>
-    set((state) => {
-      const updatedEntities = state.currentDataset.fabricIQ.entities.map((entity) => {
-        if (entity.id === entityId) {
-          const nextStatusMap: Record<FabricEntity['status'], FabricEntity['status']> = {
-            healthy: 'warning',
-            warning: 'error',
-            error: 'healthy',
-          };
-          const nextStatus = nextStatusMap[entity.status] || 'healthy';
-          return { ...entity, status: nextStatus };
+    // 3. Gather any action items that were triggered by this contact
+    // and automatically add them to resolved list when draft is approved
+    const activeContact = state.contacts.find((c) => c.id === contactId);
+    let updatedResolvedItems = [...state.resolvedActionItems];
+    if (activeContact) {
+      // Find all current pending items for this contact
+      const pendingItems = extractActionItems(
+        activeContact,
+        state.emails,
+        state.meetings,
+        state.resolvedActionItems
+      );
+      // We automatically resolve them as they are addressed by our quick reply
+      pendingItems.forEach((item) => {
+        if (!updatedResolvedItems.includes(item)) {
+          updatedResolvedItems.push(item);
         }
-        return entity;
       });
+    }
 
-      return {
-        currentDataset: {
-          ...state.currentDataset,
-          fabricIQ: {
-            ...state.currentDataset.fabricIQ,
-            entities: updatedEntities,
-          },
-        },
-      };
-    }),
+    return {
+      emails: [...updatedEmails, newEmail],
+      resolvedActionItems: updatedResolvedItems
+    };
+  }),
+
+  resetStore: () => set({
+    contacts: mockContacts,
+    emails: mockEmails,
+    meetings: mockMeetings,
+    activeContactId: null,
+    filterProject: 'All',
+    resolvedActionItems: [],
+    customActionItems: []
+  })
 }));
-
-// Quick type assertion helper for compiling
-type FabricEntity = CanvasWorkspaceDataset['fabricIQ']['entities'][number];

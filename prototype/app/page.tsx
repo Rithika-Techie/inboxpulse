@@ -1,87 +1,115 @@
-// ABOUTME: Main Dashboard layout component assembling the Data Canvas interface.
-// ABOUTME: Combines the style controller, canvas rendering pane, and workspace editor.
+// ABOUTME: Main Dashboard page assembling the InboxPulse workspace interface.
+// ABOUTME: Integrates filters, the contact card grid, and the slide-out detail panel.
 
 'use client';
 
 import React from 'react';
-import { useCanvasStore } from '../lib/store';
-import StylePicker from '../components/style-picker';
-import CanvasViewer from '../components/canvas-viewer';
-import DataEditor from '../components/data-editor';
-import { Database, Zap, BookOpen } from 'lucide-react';
+import { useWorkspaceStore } from '../lib/store';
+import { calculateStatus } from '../lib/work-iq-utils';
+import { ProjectFilter } from '../components/project-filter';
+import { RelationshipGrid } from '../components/relationship-grid';
+import { DetailPanel } from '../components/detail-panel';
+import { Mail, Zap, RefreshCw, Layers } from 'lucide-react';
 
 export default function Home() {
-  const { currentDataset, artStyle } = useCanvasStore();
+  const { contacts, emails, meetings, resolvedActionItems, resetStore } = useWorkspaceStore();
 
-  // Determine wrapping dashboard colors based on art style
-  const isBauhaus = artStyle === 'bauhaus';
-  const themeBg = isBauhaus ? 'bg-[#ebe8de]' : 'bg-[#060309]';
-  const themeHeaderBorder = isBauhaus ? 'border-zinc-300' : 'border-slate-800';
-  const themeTitleColor = isBauhaus ? 'text-zinc-900' : 'text-white';
-  const themeSubtitleColor = isBauhaus ? 'text-zinc-600' : 'text-slate-400';
+  // Compute overall statistics
+  const stats = contacts.reduce(
+    (acc, contact) => {
+      const status = calculateStatus(contact, emails, meetings, resolvedActionItems);
+      acc[status] += 1;
+      return acc;
+    },
+    { red: 0, yellow: 0, green: 0 }
+  );
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 font-sans ${themeBg} text-slate-100 pb-8`}>
+    <div className="min-h-screen flex flex-col bg-[#080B10] text-slate-100 pb-12 overflow-x-hidden font-sans selection:bg-indigo-500/35">
+      {/* Decorative background glows */}
+      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-950/10 blur-[120px] pointer-events-none" />
+
       {/* Premium Header */}
-      <header className={`px-6 py-4 border-b transition-colors duration-500 ${themeHeaderBorder} backdrop-blur-md bg-opacity-70 flex flex-col md:flex-row items-start md:items-center justify-between gap-4`}>
+      <header className="relative z-10 px-6 py-4 border-b border-slate-850/80 bg-slate-950/25 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-indigo-600/15 border border-indigo-500/30 flex items-center justify-center">
+          <div className="p-2.5 rounded-xl bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center shadow-[0_0_15px_rgba(99,102,241,0.08)]">
             <Zap className="w-5 h-5 text-indigo-400 animate-pulse" />
           </div>
           <div>
-            <h1 className={`text-base font-black uppercase tracking-wider ${themeTitleColor} flex items-center gap-2`}>
-              The Data Canvas
+            <h1 className="text-sm font-black uppercase tracking-wider text-slate-200 flex items-center gap-2">
+              InboxPulse
               <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                Hackathon Prototype
+                Work IQ Center
               </span>
             </h1>
-            <p className={`text-[10px] ${themeSubtitleColor} mt-0.5 font-medium`}>
-              Procedural Generative Art representing Microsoft Work IQ & Fabric IQ feeds
+            <p className="text-[10px] text-slate-400 mt-0.5 font-medium">
+              Transforming chronological mailboxes into relationship-first workspaces
             </p>
           </div>
         </div>
 
-        {/* Live status telemetry panel */}
-        <div className="flex items-center gap-4 text-xs">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/40 border border-slate-800/60 backdrop-blur-sm">
-            <Database className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="text-[10px] text-slate-400 font-medium">
-              Workspace: <strong className="text-white">{currentDataset.workspaceName}</strong>
-            </span>
-          </div>
-
-          <a
-            href="https://github.com/features/copilot"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 hover:text-white transition-colors"
+        {/* Global Toolbar */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => resetStore()}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-slate-900/60 border border-slate-800 hover:border-slate-700 hover:text-white rounded-lg text-slate-400 transition-all cursor-pointer"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3 h-3" />
+            Reset Demo Data
+          </button>
+          <div className="hidden xs:flex items-center gap-1.5 text-[10px] font-bold text-slate-500 border border-slate-900/30 px-3 py-1.5 rounded-lg">
+            <Layers className="w-3.5 h-3.5" />
             Copilot Assisted
-          </a>
+          </div>
         </div>
       </header>
 
-      {/* Main Column Grid */}
-      <main className="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6 px-6 pt-6 max-w-[1600px] w-full mx-auto">
-        {/* Column 1: Style Picker & Vibe Gauge (Left) */}
-        <section className="lg:col-span-3 flex flex-col">
-          <StylePicker />
-        </section>
+      {/* Main Dashboard Content */}
+      <main className="relative z-10 flex-grow max-w-[1440px] w-full mx-auto px-6 pt-8 space-y-6">
+        
+        {/* Status Stat Indicators */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/20 border border-slate-850 backdrop-blur-md">
+            <div>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Action Needed</p>
+              <h3 className="text-xl font-bold text-rose-400 mt-0.5">{stats.red} Contacts</h3>
+            </div>
+            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-400">
+              <Mail className="w-4 h-4" />
+            </div>
+          </div>
 
-        {/* Column 2: Central Canvas (Middle) */}
-        <section className={`lg:col-span-6 flex flex-col rounded-2xl border overflow-hidden transition-all duration-500 bg-opacity-40 backdrop-blur-md relative ${
-          isBauhaus 
-            ? 'border-zinc-300 bg-[#fbf9f3] shadow-inner' 
-            : 'border-slate-800 bg-slate-950/40'
-        }`}>
-          <CanvasViewer />
-        </section>
+          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/20 border border-slate-850 backdrop-blur-md">
+            <div>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Waiting on Reply</p>
+              <h3 className="text-xl font-bold text-amber-400 mt-0.5">{stats.yellow} Contacts</h3>
+            </div>
+            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+              <Mail className="w-4 h-4" />
+            </div>
+          </div>
 
-        {/* Column 3: Data Editor & Simulator (Right) */}
-        <section className="lg:col-span-3 flex flex-col">
-          <DataEditor />
-        </section>
+          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/20 border border-slate-850 backdrop-blur-md">
+            <div>
+              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">All Clear & Caught Up</p>
+              <h3 className="text-xl font-bold text-emerald-400 mt-0.5">{stats.green} Contacts</h3>
+            </div>
+            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+              <Mail className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+
+        {/* Tab Filters */}
+        <ProjectFilter />
+
+        {/* Contact Cards Grid */}
+        <RelationshipGrid />
+
+        {/* Side Detail Overlay Panel */}
+        <DetailPanel />
+
       </main>
     </div>
   );

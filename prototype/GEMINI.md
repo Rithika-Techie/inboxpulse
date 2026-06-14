@@ -1,38 +1,36 @@
 <!--
-ABOUTME: Directory-level GEMINI.md file for the prototype/ directory.
-ABOUTME: Explains the scope, tech stack, and key commands for the Phase 1 web application.
+ABOUTME: Guide to the prototype directory, detailing frontend scope, setup commands, and file structure.
+ABOUTME: Used by developers to run tests and launch the local dev server.
 -->
 
 # Prototype Directory Guide
 
-**Purpose:** Clickable web prototype for UX validation of The Data Canvas.
+**Purpose:** Clickable prototype with mock data for visual and UX validation of InboxPulse.
 
 ## Scope
 
 ### Include
-- Next.js frontend with mock data and custom Canvas interactive rendering.
-- State management store (Zustand) simulating Work IQ and Fabric IQ structures.
-- Three visual art styles (Neon City, Starry Night, Bauhaus Balance) using direct HTML5 Canvas 2D drawings.
-- Interactive widgets (sentiment analyzer, workspace switcher, and mock event simulator).
-- Custom PNG exporter for canvas.
+- Next.js frontend with mock Work IQ data.
+- UI components: `ProjectFilter`, `ContactCard`, `RelationshipGrid`, and `DetailPanel`.
+- Zustand store managing reactive states (selecting contacts, checking action items, approving drafts).
+- Unit tests validating utility calculations in isolation.
 
 ### Exclude
-- Real Go backend services or database integrations (data is managed fully in-memory).
-- Active authentication screens (uses preloaded mock user sessions).
-- Cloud storage integration (downloads are processed directly in-browser).
+- Real Microsoft Graph API connectivity.
+- Live database persistence (resets on reload).
+- Live email transmission.
 
 ## Tech Stack
-- **Framework:** Next.js + TypeScript
-- **State Management:** Zustand
-- **Styling:** Tailwind CSS + custom glassmorphic utilities
-- **Icons:** Lucide React
-- **Testing:** Jest / Vitest for math/parsing helpers
+- Next.js 16+ (App Router)
+- React 19
+- Zustand (in-memory state management)
+- Tailwind CSS (premium styling and transitions)
+- Lucide React (icons)
+- Vitest (unit tests)
 
 ## Key Commands
-- `npm run dev`: Boot development server.
-- `npm run build`: Verify production compilation.
-- `npm run test`: Run automated test suites.
+- Run development server: `npm run dev`
+- Run unit tests: `npm run test`
 
 ## Related Directories
-- [Root](file:///c:/Nivetti/Microsoft%20hackathon%2026/Creativeapp/GEMINI.md)
-- [Docs](file:///c:/Nivetti/Microsoft%20hackathon%2026/Creativeapp/docs)
+- [docs/](file:///c:/Nivetti/Microsoft%20hackathon%2026/Creativeapp/docs) - Specification FRDs driving this implementation.

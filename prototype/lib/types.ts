@@ -1,65 +1,41 @@
-// ABOUTME: Type definitions for the Work IQ and Fabric IQ simulated datasets.
-// ABOUTME: Centralizes the schema definitions used across components and utilities.
+// ABOUTME: Defines TypeScript interfaces for InboxPulse core data schemas.
+// ABOUTME: Supports data exchange and type-safety across components and utilities.
 
-export interface WorkEmail {
-  id: string;
-  sender: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  timestamp: string;
-  sentiment: 'positive' | 'neutral' | 'negative';
-  category: 'deployment' | 'blocker' | 'general' | 'critical';
-}
-
-export interface ChatMessage {
-  id: string;
-  sender: string;
-  message: string;
-  timestamp: string;
-  sentiment: 'positive' | 'neutral' | 'negative';
-}
-
-export interface CalendarMeeting {
-  id: string;
-  title: string;
-  organizer: string;
-  attendees: string[];
-  startTime: string;
-  durationMinutes: number;
-  urgency: 'low' | 'medium' | 'high';
-}
-
-export interface WorkIQState {
-  emails: WorkEmail[];
-  chats: ChatMessage[];
-  meetings: CalendarMeeting[];
-}
-
-export interface FabricEntity {
+export interface Contact {
   id: string;
   name: string;
-  type: 'database' | 'pipeline' | 'report' | 'compute' | 'storage';
-  status: 'healthy' | 'warning' | 'error';
-  relationships: string[]; // List of FabricEntity IDs it links to
-  lastUpdated: string;
+  email: string;
+  avatar: string;
+  role: string;
+  department: string;
+  projects: string[];
 }
 
-export interface FabricMetrics {
-  entityId: string;
-  transactionCount: number;
-  dataProcessedGb: number;
-  errorRate: number; // 0.0 to 1.0
+export interface Email {
+  id: string;
+  senderId: string;    // Contact ID or 'user'
+  recipientId: string; // Contact ID or 'user'
+  subject: string;
+  body: string;
+  timestamp: string;   // ISO Date string
+  isRead: boolean;
+  isReplied: boolean;
 }
 
-export interface FabricIQState {
-  entities: FabricEntity[];
-  metrics: FabricMetrics[];
+export interface Meeting {
+  id: string;
+  title: string;
+  participants: string[]; // List of Contact IDs (includes 'user')
+  startTime: string;      // ISO Date
+  endTime: string;        // ISO Date
+  summary: string;
+  actionItems: string[];  // Unfinished tasks assigned to the user
 }
 
-export interface CanvasWorkspaceDataset {
-  workspaceName: string;
-  updatedAt: string;
-  workIQ: WorkIQState;
-  fabricIQ: FabricIQState;
+export interface RelationshipState {
+  contactId: string;
+  statusColor: 'red' | 'yellow' | 'green';
+  actionItems: string[];
+  waitingForReply: boolean;
+  lastInteraction: string; // Brief description, e.g., "Teams Meeting: 3h ago"
 }
