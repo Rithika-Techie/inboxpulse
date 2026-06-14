@@ -96,6 +96,25 @@ export function calculateStatus(
 }
 
 /**
+ * Helper to extract the core request or question from an email body.
+ */
+function extractRequestFromEmail(email: Email): string | null {
+  const sentences = email.body.split(/[.!?\n]/);
+  for (const sentence of sentences) {
+    const match = sentence.match(/(?:can you|please|need you to|please review|how about|what is|what are|do you have)\s+(.+)/i);
+    if (match && match[1]) {
+      return match[1].trim();
+    }
+  }
+  for (const sentence of sentences) {
+    if (sentence.includes('?')) {
+      return sentence.replace(/\?+$/, '').trim();
+    }
+  }
+  return null;
+}
+
+/**
  * Generates an AI draft response grounded in the communication trigger context.
  */
 export function generateDraft(
@@ -109,7 +128,9 @@ export function generateDraft(
       return `Hey ${contact.name}!\n\nJust following up on our sync. I'm on the task to '${triggerMeetingTask}' and will send it over soon.\n\nCheers,\nSunny`;
     }
     if (triggerEmail) {
-      return `Hey ${contact.name}!\n\nThanks for the note. About your question on '${triggerEmail.subject}' - I'm on it and will send you an update shortly!\n\nCheers,\nSunny`;
+      const req = extractRequestFromEmail(triggerEmail);
+      const details = req ? `request to '${req}'` : `question about '${triggerEmail.subject}'`;
+      return `Hey ${contact.name}!\n\nThanks for the note. About your ${details} - I'm on it and will send you an update shortly!\n\nCheers,\nSunny`;
     }
     return `Hey ${contact.name}!\n\nJust checking in to see how things are going. Let me know if you need any help from me.\n\nCheers,\nSunny`;
   }
@@ -119,7 +140,9 @@ export function generateDraft(
       return `Hi ${contact.name},\n\nRegarding the task '${triggerMeetingTask}' from our meeting: I am prioritizing this now and will have it ready for you shortly.\n\nThanks,\nSunny`;
     }
     if (triggerEmail) {
-      return `Hi ${contact.name},\n\nReceived your query regarding '${triggerEmail.subject}'. I am working on this directly to get you an answer as soon as possible.\n\nThanks,\nSunny`;
+      const req = extractRequestFromEmail(triggerEmail);
+      const details = req ? `request to '${req}'` : `query regarding '${triggerEmail.subject}'`;
+      return `Hi ${contact.name},\n\nReceived your ${details}. I am working on this directly to get you an answer as soon as possible.\n\nThanks,\nSunny`;
     }
     return `Hi ${contact.name},\n\nChecking in on outstanding items. Please let me know if there are any immediate blockers or deliverables needed from my end.\n\nThanks,\nSunny`;
   }
@@ -129,7 +152,9 @@ export function generateDraft(
     return `Hi ${contact.name},\n\nFollowing up on our meeting, I am currently working on the task: '${triggerMeetingTask}' and will share the updates with you shortly.\n\nBest regards,\nSunny`;
   }
   if (triggerEmail) {
-    return `Hi ${contact.name},\n\nThank you for reaching out. Regarding your question about '${triggerEmail.subject}', I am currently looking into this matter and will update you as soon as possible.\n\nBest regards,\nSunny`;
+    const req = extractRequestFromEmail(triggerEmail);
+    const details = req ? `request to '${req}'` : `question about '${triggerEmail.subject}'`;
+    return `Hi ${contact.name},\n\nThank you for reaching out. Regarding your ${details}, I am currently looking into this matter and will update you as soon as possible.\n\nBest regards,\nSunny`;
   }
   return `Hi ${contact.name},\n\nI hope you are well. I wanted to check in on our project progress. Please let me know if there is anything you require from my side.\n\nBest regards,\nSunny`;
 }

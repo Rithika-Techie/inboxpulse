@@ -170,7 +170,7 @@ describe('Work IQ Utilities', () => {
     it('should generate draft response referencing email subject (professional tone)', () => {
       const draft = generateDraft(mockContact, triggerEmail, null, 'professional');
       expect(draft).toContain('Alice Smith');
-      expect(draft).toContain('Database access request');
+      expect(draft).toContain("request to 'set me up'");
       expect(draft).toContain('Best regards');
     });
 
