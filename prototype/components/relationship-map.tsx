@@ -41,6 +41,7 @@ export function RelationshipMap() {
   const particlesRef = useRef<Record<string, Particle[]>>({});
   const dragNodeIndexRef = useRef<number | null>(null);
   const mouseRef = useRef({ x: 0, y: 0, isDown: false });
+  const dragStartRef = useRef({ x: 0, y: 0 });
 
   // Initialize nodes and image loaders
   useEffect(() => {
@@ -399,6 +400,9 @@ export function RelationshipMap() {
     }
     
     dragNodeIndexRef.current = clickedIndex;
+    if (clickedIndex !== null) {
+      dragStartRef.current = { x: pos.x, y: pos.y };
+    }
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -439,11 +443,13 @@ export function RelationshipMap() {
     
     if (dragIndex !== null) {
       const node = nodesRef.current[dragIndex];
-      const dx = pos.x - node.x;
-      const dy = pos.y - node.y;
+      const startX = dragStartRef.current.x;
+      const startY = dragStartRef.current.y;
+      const dx = pos.x - startX;
+      const dy = pos.y - startY;
       const dist = Math.sqrt(dx * dx + dy * dy);
       
-      if (dist < 10) {
+      if (dist < 8) {
         setActiveContactId(node.contact.id);
       }
     }
