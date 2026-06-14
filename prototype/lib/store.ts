@@ -14,6 +14,7 @@ interface WorkspaceState {
   filterProject: string;
   resolvedActionItems: string[];
   customActionItems: { id: string; contactId: string; task: string }[];
+  copilotEnabled: boolean;
   
   // Actions
   setActiveContactId: (id: string | null) => void;
@@ -21,6 +22,7 @@ interface WorkspaceState {
   toggleActionItem: (task: string) => void;
   addActionItem: (contactId: string, task: string) => void;
   approveDraft: (contactId: string, subject: string, body: string) => void;
+  toggleCopilot: () => void;
   resetStore: () => void;
 }
 
@@ -32,6 +34,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
   filterProject: 'All',
   resolvedActionItems: [],
   customActionItems: [],
+  copilotEnabled: true,
 
   setActiveContactId: (id) => set({ activeContactId: id }),
   
@@ -103,6 +106,8 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     };
   }),
 
+  toggleCopilot: () => set((state) => ({ copilotEnabled: !state.copilotEnabled })),
+
   resetStore: () => set({
     contacts: mockContacts,
     emails: mockEmails,
@@ -110,6 +115,7 @@ export const useWorkspaceStore = create<WorkspaceState>((set) => ({
     activeContactId: null,
     filterProject: 'All',
     resolvedActionItems: [],
-    customActionItems: []
+    customActionItems: [],
+    copilotEnabled: true
   })
 }));

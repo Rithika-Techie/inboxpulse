@@ -13,7 +13,7 @@ import { DetailPanel } from '../components/detail-panel';
 import { Mail, Zap, RefreshCw, Layers } from 'lucide-react';
 
 export default function Home() {
-  const { contacts, emails, meetings, resolvedActionItems, resetStore } = useWorkspaceStore();
+  const { contacts, emails, meetings, resolvedActionItems, resetStore, copilotEnabled, toggleCopilot } = useWorkspaceStore();
   const [dashboardView, setDashboardView] = useState<'grid' | 'network'>('grid');
 
   // Compute overall statistics
@@ -61,10 +61,17 @@ export default function Home() {
             <RefreshCw className="w-3.5 h-3.5" />
             Reset Demo Data
           </button>
-          <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-500 bg-slate-900/30 border border-slate-900/50 px-4 py-2 rounded-xl">
-            <Layers className="w-4 h-4 text-indigo-500/70" />
-            Copilot Assisted
-          </div>
+          <button
+            onClick={() => toggleCopilot()}
+            className={`hidden sm:flex items-center gap-1.5 text-xs font-semibold px-4 py-2 rounded-xl border transition-all duration-300 cursor-pointer hover:-translate-y-0.5 active:translate-y-0 select-none ${
+              copilotEnabled
+                ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/20 hover:border-indigo-400 shadow-[0_0_15px_rgba(99,102,241,0.08)]'
+                : 'bg-slate-900/50 border-slate-800 text-slate-500 hover:text-slate-400 hover:bg-slate-900/75'
+            }`}
+          >
+            <Layers className={`w-4 h-4 transition-transform duration-300 ${copilotEnabled ? 'text-indigo-400 rotate-180' : 'text-slate-600'}`} />
+            {copilotEnabled ? 'Copilot Enabled' : 'Copilot Disabled'}
+          </button>
         </div>
       </header>
 

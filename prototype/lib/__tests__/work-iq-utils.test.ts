@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { Contact, Email, Meeting } from '../types';
 import { calculateStatus, extractActionItems, generateDraft } from '../work-iq-utils';
+import { useWorkspaceStore } from '../store';
 
 const mockContact: Contact = {
   id: 'c1',
@@ -185,6 +186,19 @@ describe('Work IQ Utilities', () => {
       expect(draft).toContain('Alice Smith');
       expect(draft).toContain('set up staging server config');
       expect(draft).toContain('prioritizing this now');
+    });
+  });
+
+  describe('Workspace Zustand Store', () => {
+    it('should initialize copilotEnabled as true and toggle correctly', () => {
+      const store = useWorkspaceStore.getState();
+      expect(store.copilotEnabled).toBe(true);
+      
+      useWorkspaceStore.getState().toggleCopilot();
+      expect(useWorkspaceStore.getState().copilotEnabled).toBe(false);
+      
+      useWorkspaceStore.getState().toggleCopilot();
+      expect(useWorkspaceStore.getState().copilotEnabled).toBe(true);
     });
   });
 });

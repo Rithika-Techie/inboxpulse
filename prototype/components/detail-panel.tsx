@@ -6,7 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { useWorkspaceStore } from '../lib/store';
 import { calculateStatus, extractActionItems, generateDraft } from '../lib/work-iq-utils';
-import { X, Send, Plus, Calendar, Mail, CheckSquare, Square, AlertCircle, RefreshCw } from 'lucide-react';
+import { X, Send, Plus, Calendar, Mail, CheckSquare, Square, AlertCircle, RefreshCw, Layers } from 'lucide-react';
 
 export function DetailPanel() {
   const {
@@ -19,7 +19,8 @@ export function DetailPanel() {
     setActiveContactId,
     toggleActionItem,
     addActionItem,
-    approveDraft
+    approveDraft,
+    copilotEnabled
   } = useWorkspaceStore();
 
   const [newTaskText, setNewTaskText] = useState('');
@@ -239,82 +240,94 @@ export function DetailPanel() {
           </div>
 
           {/* AI Drafting Area */}
-          <div className="p-4 rounded-xl bg-slate-950/35 border border-indigo-950/40 shadow-inner space-y-3.5">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                    Work IQ Quick-Reply Draft
-                  </h3>
+          {copilotEnabled ? (
+            <div className="p-4 rounded-xl bg-slate-950/35 border border-indigo-950/40 shadow-inner space-y-3.5 animate-fade-in">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                    <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                      Work IQ Quick-Reply Draft
+                    </h3>
+                  </div>
+                  <button
+                    onClick={() => setDraftContent(generateDraft(contact, triggerEmail, triggerTask, tone))}
+                    className="p-1 rounded text-slate-500 hover:text-indigo-400 transition-colors cursor-pointer"
+                    title="Reset Draft Template"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                <button
-                  onClick={() => setDraftContent(generateDraft(contact, triggerEmail, triggerTask, tone))}
-                  className="p-1 rounded text-slate-500 hover:text-indigo-400 transition-colors cursor-pointer"
-                  title="Reset Draft Template"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                </button>
-              </div>
 
-              {/* AI Draft Tone Selector */}
-              <div className="flex flex-col gap-1.5 pt-0.5">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Draft Tone:</span>
-                <div className="flex gap-1.5 p-1 rounded-xl bg-slate-900/60 border border-slate-800 text-[10px] font-bold">
-                  {(['professional', 'casual', 'urgent'] as const).map((t) => (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => setTone(t)}
-                      className={`flex-1 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
-                        tone === t
-                          ? 'bg-indigo-650 text-white shadow-md'
-                          : 'text-slate-400 hover:text-slate-205'
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  ))}
+                {/* AI Draft Tone Selector */}
+                <div className="flex flex-col gap-1.5 pt-0.5">
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Draft Tone:</span>
+                  <div className="flex gap-1.5 p-1 rounded-xl bg-slate-900/60 border border-slate-800 text-[10px] font-bold">
+                    {(['professional', 'casual', 'urgent'] as const).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setTone(t)}
+                        className={`flex-1 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
+                          tone === t
+                            ? 'bg-indigo-650 text-white shadow-md'
+                            : 'text-slate-400 hover:text-slate-205'
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <div className="text-[10px] text-slate-400">
-                <span className="font-semibold text-slate-500">Subject:</span> {draftSubject}
+              <div className="space-y-2">
+                <div className="text-[10px] text-slate-400">
+                  <span className="font-semibold text-slate-500">Subject:</span> {draftSubject}
+                </div>
+                <textarea
+                  value={draftContent}
+                  onChange={(e) => setDraftContent(e.target.value)}
+                  rows={5}
+                  className="w-full p-3 text-xs rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-indigo-500/70 text-slate-200 resize-none font-sans leading-relaxed"
+                />
               </div>
-              <textarea
-                value={draftContent}
-                onChange={(e) => setDraftContent(e.target.value)}
-                rows={5}
-                className="w-full p-3 text-xs rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-indigo-500/70 text-slate-200 resize-none font-sans leading-relaxed"
-              />
-            </div>
 
-            <button
-              onClick={handleApproveAndSend}
-              disabled={isSending || sendSuccess}
-              className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold border transition-all duration-300 ${
-                sendSuccess
-                  ? 'bg-emerald-600 border-emerald-500 text-white'
-                  : 'bg-indigo-600/90 hover:bg-indigo-600 border-indigo-500 text-indigo-100 hover:text-white shadow-[0_0_15px_rgba(99,102,241,0.15)]'
-              }`}
-            >
-              {isSending ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>Preparing Email...</span>
-                </>
-              ) : sendSuccess ? (
-                <span>Email Approved & Sent!</span>
-              ) : (
-                <>
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Approve & Send Draft</span>
-                </>
-              )}
-            </button>
-          </div>
+              <button
+                onClick={handleApproveAndSend}
+                disabled={isSending || sendSuccess}
+                className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold border transition-all duration-300 ${
+                  sendSuccess
+                    ? 'bg-emerald-600 border-emerald-500 text-white'
+                    : 'bg-indigo-600/90 hover:bg-indigo-600 border-indigo-500 text-indigo-100 hover:text-white shadow-[0_0_15px_rgba(99,102,241,0.15)]'
+                }`}
+              >
+                {isSending ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Preparing Email...</span>
+                  </>
+                ) : sendSuccess ? (
+                  <span>Email Approved & Sent!</span>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Approve & Send Draft</span>
+                  </>
+                )}
+              </button>
+            </div>
+          ) : (
+            <div className="p-5 rounded-xl bg-slate-950/15 border border-slate-900/60 text-center space-y-2.5 select-none animate-fade-in">
+              <Layers className="w-6 h-6 text-slate-600 mx-auto" />
+              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                Copilot Assist is Disabled
+              </h3>
+              <p className="text-[10px] text-slate-500 leading-relaxed max-w-[280px] mx-auto font-medium">
+                Enable Copilot in the dashboard header toolbar to generate automated quick-reply email drafts grounded in your Work IQ signals.
+              </p>
+            </div>
+          )}
 
           {/* Timeline of interactions */}
           <div className="space-y-4">
