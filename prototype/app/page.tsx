@@ -3,16 +3,18 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useWorkspaceStore } from '../lib/store';
 import { calculateStatus } from '../lib/work-iq-utils';
 import { ProjectFilter } from '../components/project-filter';
 import { RelationshipGrid } from '../components/relationship-grid';
+import { RelationshipMap } from '../components/relationship-map';
 import { DetailPanel } from '../components/detail-panel';
 import { Mail, Zap, RefreshCw, Layers } from 'lucide-react';
 
 export default function Home() {
   const { contacts, emails, meetings, resolvedActionItems, resetStore } = useWorkspaceStore();
+  const [dashboardView, setDashboardView] = useState<'grid' | 'network'>('grid');
 
   // Compute overall statistics
   const stats = contacts.reduce(
@@ -172,11 +174,39 @@ export default function Home() {
           );
         })()}
 
-        {/* Tab Filters */}
-        <ProjectFilter />
+        {/* Workspace Layout Control Panel */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-950/40 border border-white/5">
+          <div className="flex p-1 rounded-xl bg-slate-950/80 border border-white/5 w-fit">
+            <button
+              onClick={() => setDashboardView('grid')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
+                dashboardView === 'grid'
+                  ? 'bg-indigo-600 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Workspace Grid
+            </button>
+            <button
+              onClick={() => setDashboardView('network')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all duration-300 cursor-pointer ${
+                dashboardView === 'network'
+                  ? 'bg-indigo-600 text-white shadow-[0_0_12px_rgba(99,102,241,0.3)]'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Relationship Network Map
+            </button>
+          </div>
+          <ProjectFilter />
+        </div>
 
-        {/* Contact Cards Grid */}
-        <RelationshipGrid />
+        {/* Main Workspace View */}
+        {dashboardView === 'network' ? (
+          <RelationshipMap />
+        ) : (
+          <RelationshipGrid />
+        )}
 
         {/* Side Detail Overlay Panel */}
         <DetailPanel />
