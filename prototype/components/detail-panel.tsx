@@ -26,6 +26,7 @@ export function DetailPanel() {
   const [draftContent, setDraftContent] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sendSuccess, setSendSuccess] = useState(false);
+  const [tone, setTone] = useState<'professional' | 'casual' | 'urgent'>('professional');
 
   // Retrieve current active contact
   const contact = contacts.find((c) => c.id === activeContactId);
@@ -50,11 +51,11 @@ export function DetailPanel() {
   // Generate initial draft when contact changes
   useEffect(() => {
     if (contact) {
-      const draft = generateDraft(contact, triggerEmail, triggerTask);
+      const draft = generateDraft(contact, triggerEmail, triggerTask, tone);
       setDraftContent(draft);
       setSendSuccess(false);
     }
-  }, [activeContactId, triggerEmail, triggerTask, contact]);
+  }, [activeContactId, triggerEmail, triggerTask, contact, tone]);
 
   // Determine subject for the draft
   const getDraftSubject = () => {
@@ -150,11 +151,11 @@ export function DetailPanel() {
       />
 
       {/* Main Drawer Container */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-[480px] z-50 flex flex-col bg-slate-900 border-l border-slate-800 text-slate-100 shadow-[0_0_50px_rgba(0,0,0,0.7)] transition-all duration-300 transform translate-x-0">
+      <div className="fixed right-0 top-0 h-full w-full max-w-[480px] z-50 flex flex-col bg-slate-950/95 backdrop-blur-2xl border-l border-white/5 text-slate-100 shadow-[0_0_60px_rgba(0,0,0,0.85)] transition-all duration-300 transform translate-x-0">
         
         {/* Drawer Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-850 bg-slate-950/20">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between p-5 border-b border-white/5 bg-slate-950/40">
+          <div className="flex items-center gap-3.5">
             <img
               src={contact.avatar}
               alt={contact.name}
@@ -162,12 +163,12 @@ export function DetailPanel() {
             />
             <div>
               <h2 className="font-bold text-slate-100">{contact.name}</h2>
-              <p className="text-xs text-slate-400">{contact.role}</p>
+              <p className="text-xs text-slate-450">{contact.role}</p>
             </div>
           </div>
           <button
             onClick={() => setActiveContactId(null)}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -239,20 +240,43 @@ export function DetailPanel() {
 
           {/* AI Drafting Area */}
           <div className="p-4 rounded-xl bg-slate-950/35 border border-indigo-950/40 shadow-inner space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
-                <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Work IQ Quick-Reply Draft
-                </h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                  <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                    Work IQ Quick-Reply Draft
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setDraftContent(generateDraft(contact, triggerEmail, triggerTask, tone))}
+                  className="p-1 rounded text-slate-500 hover:text-indigo-400 transition-colors cursor-pointer"
+                  title="Reset Draft Template"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                </button>
               </div>
-              <button
-                onClick={() => setDraftContent(generateDraft(contact, triggerEmail, triggerTask))}
-                className="p-1 rounded text-slate-500 hover:text-indigo-400 transition-colors"
-                title="Reset Draft Template"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-              </button>
+
+              {/* AI Draft Tone Selector */}
+              <div className="flex flex-col gap-1.5 pt-0.5">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Draft Tone:</span>
+                <div className="flex gap-1.5 p-1 rounded-xl bg-slate-900/60 border border-slate-800 text-[10px] font-bold">
+                  {(['professional', 'casual', 'urgent'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setTone(t)}
+                      className={`flex-1 py-1.5 rounded-lg transition-all capitalize cursor-pointer ${
+                        tone === t
+                          ? 'bg-indigo-650 text-white shadow-md'
+                          : 'text-slate-400 hover:text-slate-205'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -298,31 +322,39 @@ export function DetailPanel() {
               Communication Timeline
             </h3>
             
-            <div className="relative pl-4 border-l border-slate-850 space-y-4">
+            <div className="relative pl-5 border-l border-white/5 space-y-5">
               {timelineEvents.map((evt) => (
                 <div key={`${evt.type}-${evt.id}`} className="relative space-y-1">
                   
                   {/* Timeline point icon indicator */}
-                  <div className={`absolute -left-[23px] top-0.5 p-1 rounded-full border bg-slate-900 ${
-                    evt.highlight ? 'border-rose-500 text-rose-400' : 'border-slate-800 text-slate-500'
+                  <div className={`absolute -left-[27px] top-0.5 p-1 rounded-full border bg-slate-950 transition-colors duration-300 ${
+                    evt.highlight 
+                      ? 'border-rose-500 text-rose-450 shadow-[0_0_8px_rgba(244,63,94,0.3)]' 
+                      : evt.type === 'email' 
+                        ? 'border-indigo-500/50 text-indigo-400' 
+                        : 'border-emerald-550/50 text-emerald-400'
                   }`}>
                     {evt.type === 'email' ? <Mail className="w-3 h-3" /> : <Calendar className="w-3 h-3" />}
                   </div>
-
+ 
                   {/* Details of Event */}
-                  <div className={`p-3 rounded-xl border ${
-                    evt.highlight ? 'bg-rose-950/10 border-rose-900/20' : 'bg-slate-950/10 border-slate-900/10'
+                  <div className={`p-4 rounded-xl border transition-colors duration-200 ${
+                    evt.highlight 
+                      ? 'bg-rose-500/5 border-rose-500/20' 
+                      : 'bg-slate-950/30 border-white/5 hover:bg-slate-950/50'
                   }`}>
-                    <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold mb-1">
-                      <span>{evt.title}</span>
-                      <span>{evt.time.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                    <div className="flex items-center justify-between text-[10px] font-semibold mb-1">
+                      <span className={evt.type === 'email' ? 'text-indigo-355' : 'text-emerald-355'}>
+                        {evt.type === 'email' ? 'Outlook Email' : 'Teams Sync'}
+                      </span>
+                      <span className="text-slate-500">{evt.time.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
-                    <div className="text-xs font-bold text-slate-200">{evt.subtitle}</div>
+                    <div className="text-xs font-extrabold text-slate-105">{evt.subtitle}</div>
                     {evt.body && (
-                      <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed font-sans">{evt.body}</p>
+                      <p className="text-[11px] text-slate-400 mt-2 leading-relaxed font-sans">{evt.body}</p>
                     )}
                     {evt.highlight && (
-                      <span className="inline-block mt-2 text-[9px] font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="inline-block mt-2.5 text-[9px] font-extrabold uppercase tracking-wider text-rose-450 bg-rose-500/10 px-2.5 py-0.5 rounded-md border border-rose-500/20">
                         Awaiting your response
                       </span>
                     )}

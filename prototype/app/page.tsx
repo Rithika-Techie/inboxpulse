@@ -25,25 +25,26 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080B10] text-slate-100 pb-12 overflow-x-hidden font-sans selection:bg-indigo-500/35">
+    <div className="min-h-screen flex flex-col bg-[#07090e] text-slate-100 pb-16 overflow-x-hidden font-sans selection:bg-indigo-500/35 relative">
       {/* Decorative background glows */}
-      <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-indigo-900/10 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-emerald-950/10 blur-[120px] pointer-events-none" />
+      <div className="absolute top-[-15%] left-[-15%] w-[60%] h-[60%] rounded-full bg-indigo-950/20 blur-[130px] pointer-events-none" />
+      <div className="absolute bottom-[-15%] right-[-15%] w-[60%] h-[60%] rounded-full bg-emerald-950/15 blur-[130px] pointer-events-none" />
+      <div className="absolute top-[35%] left-[20%] w-[35%] h-[35%] rounded-full bg-rose-950/10 blur-[120px] pointer-events-none" />
 
       {/* Premium Header */}
-      <header className="relative z-10 px-6 py-4 border-b border-slate-850/80 bg-slate-950/25 backdrop-blur-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-indigo-600/10 border border-indigo-500/20 flex items-center justify-center shadow-[0_0_15px_rgba(99,102,241,0.08)]">
-            <Zap className="w-5 h-5 text-indigo-400 animate-pulse" />
+      <header className="relative z-10 px-8 py-5 border-b border-white/5 bg-slate-950/40 backdrop-blur-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shadow-[0_0_20px_rgba(99,102,241,0.12)]">
+            <Zap className="w-5.5 h-5.5 text-indigo-400 animate-pulse" />
           </div>
           <div>
-            <h1 className="text-sm font-black uppercase tracking-wider text-slate-200 flex items-center gap-2">
+            <h1 className="text-base font-black uppercase tracking-wider text-slate-100 flex items-center gap-2">
               InboxPulse
-              <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/20">
                 Work IQ Center
               </span>
             </h1>
-            <p className="text-[10px] text-slate-400 mt-0.5 font-medium">
+            <p className="text-xs text-slate-400 mt-0.5 font-medium">
               Transforming chronological mailboxes into relationship-first workspaces
             </p>
           </div>
@@ -53,53 +54,123 @@ export default function Home() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => resetStore()}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold bg-slate-900/60 border border-slate-800 hover:border-slate-700 hover:text-white rounded-lg text-slate-400 transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900/80 border border-slate-800 hover:border-slate-650 hover:text-white rounded-xl text-slate-350 transition-all cursor-pointer shadow-sm hover:shadow-indigo-500/5 hover:-translate-y-0.5 active:translate-y-0 duration-200"
           >
-            <RefreshCw className="w-3 h-3" />
+            <RefreshCw className="w-3.5 h-3.5" />
             Reset Demo Data
           </button>
-          <div className="hidden xs:flex items-center gap-1.5 text-[10px] font-bold text-slate-500 border border-slate-900/30 px-3 py-1.5 rounded-lg">
-            <Layers className="w-3.5 h-3.5" />
+          <div className="hidden sm:flex items-center gap-1.5 text-xs font-semibold text-slate-500 bg-slate-900/30 border border-slate-900/50 px-4 py-2 rounded-xl">
+            <Layers className="w-4 h-4 text-indigo-500/70" />
             Copilot Assisted
           </div>
         </div>
       </header>
 
       {/* Main Dashboard Content */}
-      <main className="relative z-10 flex-grow max-w-[1440px] w-full mx-auto px-6 pt-8 space-y-6">
+      <main className="relative z-10 flex-grow max-w-[1440px] w-full mx-auto px-8 pt-8 space-y-8">
         
         {/* Status Stat Indicators */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/20 border border-slate-850 backdrop-blur-md">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {/* Red widget */}
+          <div className="group flex items-center justify-between p-5 rounded-2xl glass-panel glass-panel-hover relative overflow-hidden transition-all duration-300">
+            <div className="absolute top-0 left-0 w-1.5 h-full bg-rose-500/70" />
             <div>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Action Needed</p>
-              <h3 className="text-xl font-bold text-rose-400 mt-0.5">{stats.red} Contacts</h3>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Action Needed</p>
+              <h3 className="text-2xl font-black text-rose-450 mt-1">{stats.red} Contacts</h3>
             </div>
-            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-400">
-              <Mail className="w-4 h-4" />
+            <div className="p-3 rounded-xl bg-rose-500/10 text-rose-450 border border-rose-500/20 group-hover:scale-110 transition-transform duration-300">
+              <Mail className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/20 border border-slate-850 backdrop-blur-md">
+          {/* Yellow widget */}
+          <div className="group flex items-center justify-between p-5 rounded-2xl glass-panel glass-panel-hover relative overflow-hidden transition-all duration-300">
+            <div className="absolute top-0 left-0 w-1.5 h-full bg-amber-500/70" />
             <div>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">Waiting on Reply</p>
-              <h3 className="text-xl font-bold text-amber-400 mt-0.5">{stats.yellow} Contacts</h3>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Waiting on Reply</p>
+              <h3 className="text-2xl font-black text-amber-450 mt-1">{stats.yellow} Contacts</h3>
             </div>
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-              <Mail className="w-4 h-4" />
+            <div className="p-3 rounded-xl bg-amber-500/10 text-amber-450 border border-amber-500/20 group-hover:scale-110 transition-transform duration-300">
+              <Mail className="w-5 h-5" />
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl bg-slate-950/20 border border-slate-850 backdrop-blur-md">
+          {/* Green widget */}
+          <div className="group flex items-center justify-between p-5 rounded-2xl glass-panel glass-panel-hover relative overflow-hidden transition-all duration-300">
+            <div className="absolute top-0 left-0 w-1.5 h-full bg-emerald-500/70" />
             <div>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-wider">All Clear & Caught Up</p>
-              <h3 className="text-xl font-bold text-emerald-400 mt-0.5">{stats.green} Contacts</h3>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">All Clear & Caught Up</p>
+              <h3 className="text-2xl font-black text-emerald-450 mt-1">{stats.green} Contacts</h3>
             </div>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-              <Mail className="w-4 h-4" />
+            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-450 border border-emerald-500/20 group-hover:scale-110 transition-transform duration-300">
+              <Mail className="w-5 h-5" />
             </div>
           </div>
         </div>
+
+        {/* Workspace Health Distribution Bar */}
+        {(() => {
+          const total = contacts.length;
+          const redPercent = total > 0 ? (stats.red / total) * 100 : 0;
+          const yellowPercent = total > 0 ? (stats.yellow / total) * 100 : 0;
+          const greenPercent = total > 0 ? (stats.green / total) * 100 : 0;
+          const operationalClear = Math.round(greenPercent);
+
+          return (
+            <div className="p-6 rounded-2xl glass-panel space-y-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.02)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs font-extrabold uppercase tracking-widest text-slate-350">
+                    Workspace Relationship Health index
+                  </h3>
+                  <p className="text-[10px] text-slate-500 mt-0.5 font-semibold">
+                    Real-time status allocation based on Work IQ emails and meeting tasks
+                  </p>
+                </div>
+                <span className="text-xs font-black px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  {operationalClear}% Operational Clear
+                </span>
+              </div>
+              <div className="h-3 w-full rounded-full overflow-hidden flex bg-slate-950/50 p-0.5 border border-slate-900">
+                {stats.red > 0 && (
+                  <div 
+                    style={{ width: `${redPercent}%` }} 
+                    className="bg-gradient-to-r from-rose-500 to-rose-450 transition-all duration-500 rounded-l-full" 
+                    title={`Action Needed: ${stats.red} contacts`} 
+                  />
+                )}
+                {stats.yellow > 0 && (
+                  <div 
+                    style={{ width: `${yellowPercent}%` }} 
+                    className="bg-gradient-to-r from-amber-500 to-amber-450 transition-all duration-500" 
+                    title={`Waiting on response: ${stats.yellow} contacts`} 
+                  />
+                )}
+                {stats.green > 0 && (
+                  <div 
+                    style={{ width: `${greenPercent}%` }} 
+                    className="bg-gradient-to-r from-emerald-500 to-emerald-450 transition-all duration-500 rounded-r-full" 
+                    title={`All clear: ${stats.green} contacts`} 
+                  />
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-6 text-[10px] text-slate-400 font-semibold pt-1">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)]" />
+                  <span>Action Needed ({stats.red})</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]" />
+                  <span>Waiting on Response ({stats.yellow})</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
+                  <span>All Clear ({stats.green})</span>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Tab Filters */}
         <ProjectFilter />

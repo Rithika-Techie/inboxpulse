@@ -70,21 +70,24 @@ export function ContactCard({ contact }: ContactCardProps) {
   // Status Ring visual tokens
   const statusStyles = {
     red: {
-      cardBorder: 'border-rose-500/50 hover:border-rose-450/70',
-      ringGlow: 'shadow-[0_0_20px_rgba(244,63,94,0.15)] animate-pulse',
-      badgeBg: 'bg-rose-500/10 text-rose-300 border border-rose-500/20',
+      cardBorder: 'border-rose-500/35 hover:border-rose-450/70',
+      ringGlow: 'animate-breath-red',
+      avatarRing: 'ring-2 ring-rose-500/50 ring-offset-2 ring-offset-slate-950',
+      badgeBg: 'bg-rose-500/10 text-rose-350 border border-rose-500/20',
       statusLabel: 'Needs Reply'
     },
     yellow: {
-      cardBorder: 'border-amber-500/40 hover:border-amber-450/60',
-      ringGlow: 'shadow-[0_0_15px_rgba(245,158,11,0.1)]',
-      badgeBg: 'bg-amber-500/10 text-amber-300 border border-amber-500/20',
+      cardBorder: 'border-amber-500/30 hover:border-amber-450/60',
+      ringGlow: 'animate-breath-yellow',
+      avatarRing: 'ring-2 ring-amber-500/45 ring-offset-2 ring-offset-slate-950',
+      badgeBg: 'bg-amber-500/10 text-amber-350 border border-amber-500/20',
       statusLabel: 'Waiting on response'
     },
     green: {
-      cardBorder: 'border-slate-800 hover:border-emerald-500/40',
-      ringGlow: 'shadow-none hover:shadow-[0_0_15px_rgba(16,185,129,0.05)]',
-      badgeBg: 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/25',
+      cardBorder: 'border-white/5 hover:border-emerald-500/40',
+      ringGlow: 'hover:shadow-[0_0_22px_rgba(16,185,129,0.1)]',
+      avatarRing: 'border border-slate-700/60',
+      badgeBg: 'bg-emerald-500/10 text-emerald-350 border border-emerald-500/25',
       statusLabel: 'All clear'
     }
   }[status];
@@ -92,35 +95,35 @@ export function ContactCard({ contact }: ContactCardProps) {
   return (
     <div
       onClick={() => setActiveContactId(contact.id)}
-      className={`group relative flex flex-col justify-between p-5 rounded-2xl bg-slate-900/60 backdrop-blur-xl border ${statusStyles.cardBorder} ${statusStyles.ringGlow} cursor-pointer transition-all duration-300 transform hover:-translate-y-1`}
+      className={`group relative flex flex-col justify-between p-6 rounded-2xl glass-panel ${statusStyles.cardBorder} ${statusStyles.ringGlow} cursor-pointer transition-all duration-300 transform hover:-translate-y-1 hover:bg-slate-900/80 shadow-[0_4px_20px_rgba(0,0,0,0.15)]`}
     >
       <div>
         {/* Header containing Profile and Status */}
-        <div className="flex items-start justify-between pb-3">
-          <div className="flex items-center gap-3">
+        <div className="flex items-start justify-between pb-4">
+          <div className="flex items-center gap-3.5">
             <img
               src={contact.avatar}
               alt={contact.name}
-              className="w-12 h-12 rounded-full border border-slate-700/60 bg-slate-800"
+              className={`w-12 h-12 rounded-full bg-slate-950 transition-transform duration-300 group-hover:scale-105 ${statusStyles.avatarRing}`}
             />
             <div>
-              <h3 className="font-semibold text-slate-100 group-hover:text-white transition-colors duration-200">
+              <h3 className="font-bold text-slate-100 group-hover:text-white transition-colors duration-200">
                 {contact.name}
               </h3>
-              <p className="text-xs text-slate-400 font-medium">{contact.role}</p>
+              <p className="text-xs text-slate-400 font-medium mt-0.5">{contact.role}</p>
             </div>
           </div>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${statusStyles.badgeBg}`}>
+          <span className={`text-[9px] px-2.5 py-0.5 rounded-full font-bold tracking-wide uppercase ${statusStyles.badgeBg}`}>
             {statusStyles.statusLabel}
           </span>
         </div>
 
         {/* Project Badges */}
-        <div className="flex flex-wrap gap-1.5 py-2">
+        <div className="flex flex-wrap gap-1.5 py-2.5">
           {contact.projects.map((proj) => (
             <span
               key={proj}
-              className="text-[10px] px-2 py-0.5 rounded-md font-medium bg-slate-800/85 text-indigo-300 border border-indigo-900/30"
+              className="text-[9px] px-2.5 py-0.5 rounded-lg font-semibold bg-indigo-500/5 text-indigo-300 border border-indigo-500/15"
             >
               {proj}
             </span>
@@ -128,14 +131,14 @@ export function ContactCard({ contact }: ContactCardProps) {
         </div>
 
         {/* Action Items List */}
-        <div className="py-3">
-          <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+        <div className="py-4">
+          <h4 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mb-3">
             Action Items ({allActionItems.length})
           </h4>
           {allActionItems.length === 0 ? (
-            <p className="text-xs text-slate-500 italic">No pending action items.</p>
+            <p className="text-xs text-slate-500 italic pl-1">No pending action items.</p>
           ) : (
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               {allActionItems.slice(0, 2).map((item, idx) => (
                 <div
                   key={idx}
@@ -143,16 +146,16 @@ export function ContactCard({ contact }: ContactCardProps) {
                     e.stopPropagation(); // Don't open drawer when clicking checkbox
                     toggleActionItem(item);
                   }}
-                  className="flex items-start gap-2 group/item hover:bg-slate-800/30 p-1.5 rounded-lg transition-colors duration-200"
+                  className="flex items-start gap-2.5 group/item hover:bg-white/5 p-2 rounded-xl transition-all duration-200 border border-transparent hover:border-white/5"
                 >
-                  <button className="text-slate-400 hover:text-indigo-400 transition-colors pt-0.5">
-                    <Square className="w-4 h-4" />
+                  <button className="text-slate-500 hover:text-indigo-400 transition-colors pt-0.5">
+                    <Square className="w-4 h-4 transition-transform group-hover/item:scale-110" />
                   </button>
-                  <span className="text-xs text-slate-300 line-clamp-2">{item}</span>
+                  <span className="text-xs text-slate-350 group-hover/item:text-slate-250 transition-colors line-clamp-2 leading-relaxed">{item}</span>
                 </div>
               ))}
               {allActionItems.length > 2 && (
-                <p className="text-[11px] text-indigo-400 font-medium pl-6 pt-1">
+                <p className="text-[10px] text-indigo-400 font-bold pl-7 pt-1 group-hover:underline">
                   + {allActionItems.length - 2} more items in details
                 </p>
               )}
@@ -162,10 +165,10 @@ export function ContactCard({ contact }: ContactCardProps) {
       </div>
 
       {/* Footer detailing last interaction */}
-      <div className="flex items-center gap-2 pt-3 border-t border-slate-800/70 text-[10px] text-slate-500 font-medium">
-        {interactionIcon === 'email' && <Mail className="w-3 h-3 text-slate-600" />}
-        {interactionIcon === 'meeting' && <Calendar className="w-3 h-3 text-slate-600" />}
-        <span className="truncate">{lastInteractionText}</span>
+      <div className="flex items-center gap-2 pt-3.5 border-t border-white/5 text-[10px] text-slate-400 font-semibold mt-2">
+        {interactionIcon === 'email' && <Mail className="w-3.5 h-3.5 text-indigo-400/70" />}
+        {interactionIcon === 'meeting' && <Calendar className="w-3.5 h-3.5 text-emerald-450/70" />}
+        <span className="truncate group-hover:text-slate-305 transition-colors">{lastInteractionText}</span>
       </div>
     </div>
   );

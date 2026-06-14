@@ -155,27 +155,36 @@ describe('Work IQ Utilities', () => {
   });
 
   describe('generateDraft', () => {
-    it('should generate draft response referencing email subject', () => {
-      const email: Email = {
-        id: 'e1',
-        senderId: 'c1',
-        recipientId: 'user',
-        subject: 'Database access request',
-        body: 'Can you set me up?',
-        timestamp: '2026-06-14T09:00:00Z',
-        isRead: false,
-        isReplied: false
-      };
+    const triggerEmail: Email = {
+      id: 'e1',
+      senderId: 'c1',
+      recipientId: 'user',
+      subject: 'Database access request',
+      body: 'Can you set me up?',
+      timestamp: '2026-06-14T09:00:00Z',
+      isRead: false,
+      isReplied: false
+    };
 
-      const draft = generateDraft(mockContact, email, null);
+    it('should generate draft response referencing email subject (professional tone)', () => {
+      const draft = generateDraft(mockContact, triggerEmail, null, 'professional');
       expect(draft).toContain('Alice Smith');
       expect(draft).toContain('Database access request');
+      expect(draft).toContain('Best regards');
     });
 
-    it('should generate draft response referencing meeting task', () => {
-      const draft = generateDraft(mockContact, null, 'set up staging server config');
+    it('should generate draft response referencing meeting task (casual tone)', () => {
+      const draft = generateDraft(mockContact, null, 'set up staging server config', 'casual');
       expect(draft).toContain('Alice Smith');
       expect(draft).toContain('set up staging server config');
+      expect(draft).toContain('Cheers');
+    });
+
+    it('should generate draft response referencing meeting task (urgent tone)', () => {
+      const draft = generateDraft(mockContact, null, 'set up staging server config', 'urgent');
+      expect(draft).toContain('Alice Smith');
+      expect(draft).toContain('set up staging server config');
+      expect(draft).toContain('prioritizing this now');
     });
   });
 });
