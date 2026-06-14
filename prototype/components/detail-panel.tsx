@@ -30,23 +30,20 @@ export function DetailPanel() {
   // Retrieve current active contact
   const contact = contacts.find((c) => c.id === activeContactId);
 
-  // If no contact selected, hide drawer
-  if (!contact) return null;
-
-  // Retrieve core and custom action items
-  const baseItems = extractActionItems(contact, emails, meetings, resolvedActionItems);
-  const customItems = customActionItems
-    .filter((item) => item.contactId === contact.id)
-    .map((item) => item.task);
+  // Retrieve core and custom action items (safe checks if contact exists)
+  const baseItems = contact ? extractActionItems(contact, emails, meetings, resolvedActionItems) : [];
+  const customItems = contact
+    ? customActionItems.filter((item) => item.contactId === contact.id).map((item) => item.task)
+    : [];
   
   const allActionItems = [...new Set([...baseItems, ...customItems])];
   const pendingItems = allActionItems.filter((item) => !resolvedActionItems.includes(item));
   const completedItems = allActionItems.filter((item) => resolvedActionItems.includes(item));
 
   // Determine trigger context for draft generation
-  const unansweredEmails = emails.filter(
-    (e) => e.senderId === contact.id && e.recipientId === 'user' && !e.isReplied
-  );
+  const unansweredEmails = contact
+    ? emails.filter((e) => e.senderId === contact.id && e.recipientId === 'user' && !e.isReplied)
+    : [];
   const triggerEmail = unansweredEmails.find((e) => e.body.includes('?')) || unansweredEmails[0] || null;
   const triggerTask = pendingItems[0] || null;
 
@@ -57,7 +54,7 @@ export function DetailPanel() {
       setDraftContent(draft);
       setSendSuccess(false);
     }
-  }, [activeContactId, triggerEmail, triggerTask]);
+  }, [activeContactId, triggerEmail, triggerTask, contact]);
 
   // Determine subject for the draft
   const getDraftSubject = () => {
@@ -73,7 +70,7 @@ export function DetailPanel() {
   const draftSubject = getDraftSubject();
 
   // Status and color mappings
-  const status = calculateStatus(contact, emails, meetings, resolvedActionItems);
+  const status = contact ? calculateStatus(contact, emails, meetings, resolvedActionItems) : 'green';
   const statusStyles = {
     red: {
       text: 'Action Needed from You',
@@ -93,39 +90,42 @@ export function DetailPanel() {
   }[status];
 
   // Collate communication timeline (newest first)
-  const timelineEvents = [
-    ...emails
-      .filter((e) => (e.senderId === contact.id && e.recipientId === 'user') || (e.senderId === 'user' && e.recipientId === contact.id))
-      .map((e) => ({
-        type: 'email' as const,
-        id: e.id,
-        title: e.senderId === 'user' ? 'You Sent Email' : `${contact.name} Sent Email`,
-        subtitle: e.subject,
-        body: e.body,
-        time: new Date(e.timestamp),
-        highlight: e.senderId === contact.id && !e.isReplied && e.body.includes('?')
-      })),
-    ...meetings
-      .filter((m) => m.participants.includes(contact.id))
-      .map((m) => ({
-        type: 'meeting' as const,
-        id: m.id,
-        title: `Teams Sync: "${m.title}"`,
-        subtitle: m.summary,
-        body: m.actionItems && m.actionItems.length > 0 ? `Action Items: ${m.actionItems.join(', ')}` : '',
-        time: new Date(m.startTime),
-        highlight: false
-      }))
-  ].sort((a, b) => b.time.getTime() - a.time.getTime());
+  const timelineEvents = contact
+    ? [
+        ...emails
+          .filter((e) => (e.senderId === contact.id && e.recipientId === 'user') || (e.senderId === 'user' && e.recipientId === contact.id))
+          .map((e) => ({
+            type: 'email' as const,
+            id: e.id,
+            title: e.senderId === 'user' ? 'You Sent Email' : `${contact.name} Sent Email`,
+            subtitle: e.subject,
+            body: e.body,
+            time: new Date(e.timestamp),
+            highlight: e.senderId === contact.id && !e.isReplied && e.body.includes('?')
+          })),
+        ...meetings
+          .filter((m) => m.participants.includes(contact.id))
+          .map((m) => ({
+            type: 'meeting' as const,
+            id: m.id,
+            title: `Teams Sync: "${m.title}"`,
+            subtitle: m.summary,
+            body: m.actionItems && m.actionItems.length > 0 ? `Action Items: ${m.actionItems.join(', ')}` : '',
+            time: new Date(m.startTime),
+            highlight: false
+          }))
+      ].sort((a, b) => b.time.getTime() - a.time.getTime())
+    : [];
 
   const handleAddCustomTask = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTaskText.trim()) return;
+    if (!newTaskText.trim() || !contact) return;
     addActionItem(contact.id, newTaskText.trim());
     setNewTaskText('');
   };
 
   const handleApproveAndSend = () => {
+    if (!contact) return;
     setIsSending(true);
     // Simulate sending network latency
     setTimeout(() => {
@@ -137,6 +137,9 @@ export function DetailPanel() {
       }, 3000);
     }, 800);
   };
+
+  // If no contact selected, hide drawer
+  if (!contact) return null;
 
   return (
     <>
